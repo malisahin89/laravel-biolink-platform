@@ -1,14 +1,17 @@
 <?php
+
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Foundation\Auth\RegistersUsers;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
-class RegisterController extends Controller
+class RegisterController extends Controller implements HasMiddleware
 {
     /*
     |--------------------------------------------------------------------------
@@ -31,29 +34,28 @@ class RegisterController extends Controller
     protected $redirectTo = '/admin';
 
     /**
-     * Create a new controller instance.
+     * Get the middleware that should be assigned to the controller.
      *
-     * @return void
+     * @return list<string>
      */
-    public function __construct()
+    public static function middleware(): array
     {
-        $this->middleware('guest');
+        return ['guest'];
     }
 
     /**
      * Get a validator for an incoming registration request.
      *
-     * @param  array  $data
      * @return \Illuminate\Contracts\Validation\Validator
      */
     protected function validator(array $data)
     {
         return Validator::make($data, [
-            'name'     => ['required', 'string', 'max:255'],
-            'surname'  => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'name' => ['required', 'string', 'max:255'],
+            'surname' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'terms'    => ['accepted'],
+            'terms' => ['accepted'],
         ], [
             'terms.accepted' => 'You must accept the Terms & Conditions.',
         ]);
@@ -62,19 +64,19 @@ class RegisterController extends Controller
     /**
      * Create a new user instance after a valid registration.
      *
-     * @param  array  $data
-     * @return \App\Models\User
+     * @return User
      */
     protected function create(array $data)
     {
-        $baseUsername = Str::slug($data['name'] . $data['surname']);
-        $username     = $this->generateUniqueUsername($baseUsername);
+        $baseUsername = Str::slug($data['name'].$data['surname']);
+        $username = $this->generateUniqueUsername($baseUsername);
+
         return User::create([
-            'name'     => $data['name'],
-            'surname'  => $data['surname'],
+            'name' => $data['name'],
+            'surname' => $data['surname'],
             'username' => $username,
-            'links'    => [],
-            'email'    => $data['email'],
+            'links' => [],
+            'email' => $data['email'],
             'password' => Hash::make($data['password']),
         ]);
     }
@@ -82,10 +84,10 @@ class RegisterController extends Controller
     private function generateUniqueUsername($baseUsername)
     {
         $username = $baseUsername;
-        $counter  = 1;
+        $counter = 1;
 
         while (User::where('username', $username)->exists()) {
-            $username = $baseUsername . '-' . $counter;
+            $username = $baseUsername.'-'.$counter;
             $counter++;
         }
 
