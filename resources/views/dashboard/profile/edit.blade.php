@@ -276,53 +276,8 @@
     </main>
 
 
-    {{-- <!-- InputMask --> --}}
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5.0.7-beta.19/jquery.inputmask.min.js"></script>
-
-    <script>
-        $(document).ready(function() {
-            $("#phone").inputmask({
-                mask: "+90 (999) 999 99 99",
-                showMaskOnHover: false,
-                showMaskOnFocus: false,
-                placeholder: " ",
-                // autoUnmask: true,
-                // removeMaskOnSubmit: true,
-                rightAlign: false
-            });
-        });
-    </script>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const fileInput = document.getElementById('profilePhotoInput');
-            const triggerButton = document.getElementById('photoTriggerButton');
-            const buttonText = document.getElementById('photoButtonText');
-            const submitButton = document.getElementById('submitPhotoBtn');
-            const previewImage = document.getElementById('profilePreview');
-
-            triggerButton.addEventListener('click', function() {
-                fileInput.click();
-            });
-
-            fileInput.addEventListener('change', function() {
-                if (fileInput.files.length > 0) {
-
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        previewImage.src = e.target.result;
-                    };
-                    reader.readAsDataURL(fileInput.files[0]);
-
-                    triggerButton.classList.add('hidden');
-                    submitButton.classList.remove('hidden');
-                }
-            });
-        });
-    </script>
-
-
-
-
 @endsection
+
+@push('scripts')
+    @vite('resources/js/dashboard/profile-edit.js')
+@endpush

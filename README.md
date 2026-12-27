@@ -1,7 +1,7 @@
 
-# 🔗 Custom Link Sharing Platform – Laravel 12+ Bootstrap UI Auth + TailAdmin Template
+# 🔗 Custom Link Sharing Platform – Laravel 13 Bootstrap UI Auth + TailAdmin Template
 
-Bu proje, kullanıcıların **kendi seçtikleri kullanıcı adıyla** kayıt olup, kendi bağlantılarını kolayca paylaşabilecekleri bir sistemdir. Laravel 12, TailAdmin UI ve Bootstrap UI Auth kullanılarak geliştirilmiştir.
+Bu proje, kullanıcıların **kendi seçtikleri kullanıcı adıyla** kayıt olup, kendi bağlantılarını kolayca paylaşabilecekleri bir sistemdir. Laravel 13, TailAdmin UI ve Bootstrap UI Auth kullanılarak geliştirilmiştir.
 
 ---
 ## 🎥 Video Tanıtımı
@@ -44,13 +44,15 @@ Bu proje, kullanıcıların **kendi seçtikleri kullanıcı adıyla** kayıt olu
 - ✅ Kullanıcı adı seçimiyle özel bağlantı sayfası (örnek: `site.com/@kullaniciadi`)
 - ✅ Kişisel bağlantı yönetimi ve paylaşımı
 - ✅ TailAdmin arayüzü ile modern ve responsive tasarım
-- ✅ Laravel 12 ile güvenli ve ölçeklenebilir yapı
+- ✅ Laravel 13 ile güvenli ve ölçeklenebilir yapı
 
 ---
 
 ## 🚀 Kurulum
 
 Aşağıdaki adımları takip ederek projeyi kendi ortamınızda çalıştırabilirsiniz.
+
+**Gereksinimler:** PHP 8.3+, Composer 2, Node.js 20.19+ veya 22.12+
 
 ### 1. Projeyi Klonla
 
@@ -63,6 +65,8 @@ cd laravel12-bootstrap-ui-auth
 
 ```bash
 composer install
+npm install
+npm run build
 ```
 
 ### 3. Ortam Dosyasını Ayarla
@@ -99,13 +103,36 @@ php artisan storage:link
 php artisan serve
 ```
 
+Sunucu, kuyruk, log ve Vite'ı birlikte çalıştırmak için `composer dev` kullanabilirsin.
+
+### Testler
+
+```bash
+composer test
+```
+
 Artık projeyi `http://localhost:8000` üzerinden görüntüleyebilirsin.
+
+---
+
+## ⬆️ Laravel 12 Kurulumundan Güncelleme
+
+```bash
+composer install
+npm install
+npm run build
+php artisan optimize:clear
+```
+
+- Oturum çerezi adı ve oturum serileştirme biçimi değiştiği için kullanıcıların bir kez yeniden giriş yapması gerekir.
+- Cache anahtar öneki değişti; eski cache kayıtları kullanılmaz. Eski öneki korumak için `CACHE_PREFIX` tanımlayabilirsin.
 
 ---
 
 ## 🛠️ Kullanılan Teknolojiler
 
-- [Laravel 12](https://laravel.com)
+- [Laravel 13](https://laravel.com)
+- [Vite](https://vite.dev) + [Tailwind CSS 4](https://tailwindcss.com)
 - [TailAdmin](https://tailadmin.com)
 - [Bootstrap UI Auth](https://github.com/laravel/ui)
 - [MySQL](https://www.mysql.com)

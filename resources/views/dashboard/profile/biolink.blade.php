@@ -5,8 +5,6 @@
 
 @section('content')
     <main>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
-
         <style>
             .btn {
                 background-color: #2563eb;
@@ -41,12 +39,6 @@
                 <div id="success-toast" class="mb-4 rounded bg-green-100 px-4 py-3 text-warning-600 border border-green-300">
                     {{ session('success') }}
                 </div>
-                <script>
-                    setTimeout(() => {
-                        const el = document.getElementById('success-toast');
-                        if (el) el.remove();
-                    }, 3000);
-                </script>
             @endif
 
             @if ($errors->any())
@@ -65,7 +57,7 @@
                     @csrf
                     @method('PUT')
 
-                    <ul id="linkList" class="space-y-4">
+                    <ul id="linkList" class="space-y-4" data-next-index="{{ collect(old('links', $user->links ?? []))->keys()->max() + 1 }}">
                         @foreach (old('links', $user->links ?? []) as $index => $link)
                             @php
                                 $hasError = $errors->has("links.$index.title") || $errors->has("links.$index.url");
@@ -91,56 +83,40 @@
                                         @enderror
                                     </div>
 
-                                    <button type="button" class="btn btn-danger" onclick="removeLink(this)">Sil</button>
+                                    <button type="button" class="btn btn-danger" data-remove-link>Sil</button>
                                 </div>
                             </li>
                         @endforeach
                     </ul>
 
                     <div class="flex gap-4 mt-6">
-                        <button type="button" onclick="addLinkRow()" class="btn">+ Link Ekle</button>
+                        <button type="button" id="addLink" class="btn">+ Link Ekle</button>
                         <button type="submit" class="btn">Kaydet</button>
                     </div>
                 </form>
             </div>
         </div>
 
-        <script>
-            let linkIndex = {{ count(old('links', $user->links ?? [])) }};
+        <template id="linkRowTemplate">
+            <li class="draggable-row p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6 bg-gray-50">
+                <div class="flex flex-wrap gap-4 items-end">
+                    <div class="flex-1 min-w-[200px]">
+                        <input name="links[__INDEX__][title]" type="text" placeholder="Title"
+                            class="h-11 w-full rounded-md border border-gray-300 px-4 py-2.5 text-sm bg-white text-gray-800">
+                    </div>
 
-            new Sortable(document.getElementById("linkList"), {
-                animation: 150,
-                ghostClass: "bg-gray-200"
-            });
+                    <div class="flex-1 min-w-[200px]">
+                        <input name="links[__INDEX__][url]" type="text" placeholder="URL"
+                            class="h-11 w-full rounded-md border border-gray-300 px-4 py-2.5 text-sm bg-white text-gray-800">
+                    </div>
 
-            function addLinkRow() {
-                const list = document.getElementById('linkList');
-                const item = document.createElement('li');
-                item.className = 'draggable-row p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6 bg-gray-50';
-
-                item.innerHTML = `
-            <div class="flex flex-wrap gap-4 items-end">
-                <div class="flex-1 min-w-[200px]">
-                    <input name="links[${linkIndex}][title]" type="text" placeholder="Title"
-                        class="h-11 w-full rounded-md border border-gray-300 px-4 py-2.5 text-sm bg-white text-gray-800">
+                    <button type="button" class="btn btn-danger" data-remove-link>Sil</button>
                 </div>
-
-                <div class="flex-1 min-w-[200px]">
-                    <input name="links[${linkIndex}][url]" type="text" placeholder="URL"
-                        class="h-11 w-full rounded-md border border-gray-300 px-4 py-2.5 text-sm bg-white text-gray-800">
-                </div>
-
-                <button type="button" class="btn btn-danger" onclick="removeLink(this)">Sil</button>
-            </div>
-        `;
-
-                list.appendChild(item);
-                linkIndex++;
-            }
-
-            function removeLink(button) {
-                button.closest('li').remove();
-            }
-        </script>
+            </li>
+        </template>
     </main>
 @endsection
+
+@push('scripts')
+    @vite('resources/js/dashboard/biolink.js')
+@endpush

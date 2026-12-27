@@ -49,6 +49,7 @@ $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(valu
     </div>
     <!-- ===== Page Wrapper End ===== -->
     <script defer src="{{ asset('dashboard/bundle.js') }}"></script>
+    @stack('scripts')
 </body>
 
 </html>

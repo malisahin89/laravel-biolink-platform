@@ -5,15 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MaliSahin89 - Teknoloji Çözümleri</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 overflow-x-hidden">
+<body class="min-h-screen bg-linear-to-b from-gray-50 to-gray-100 overflow-x-hidden">
 
     <!-- Header -->
-    <header class="bg-white shadow-sm">
-        <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8">
+    <header class="bg-white shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <div class="flex items-center">
                     <i data-lucide="rocket" class="h-8 w-8 text-indigo-600"></i>
@@ -65,7 +64,7 @@
 
     <!-- Main Content -->
     <main>
-        <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <!-- Hero Section -->
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-10">
                 <div class="lg:w-1/2">
@@ -96,7 +95,7 @@
 
             <!-- Features -->
             <div class="mt-16 sm:mt-24 lg:mt-32 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                <div class="bg-white p-6 rounded-lg shadow-sm">
+                <div class="bg-white p-6 rounded-lg shadow-xs">
                     <div class="bg-indigo-50 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
                         <i data-lucide="rocket" class="h-6 w-6 text-indigo-600"></i>
                     </div>
@@ -104,14 +103,14 @@
                     <p class="mt-2 text-gray-600">Dakikalar içinde hesabınızı oluşturun ve platformun tüm özelliklerine
                         erişin.</p>
                 </div>
-                <div class="bg-white p-6 rounded-lg shadow-sm">
+                <div class="bg-white p-6 rounded-lg shadow-xs">
                     <div class="bg-indigo-50 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
                         <i data-lucide="shield" class="h-6 w-6 text-indigo-600"></i>
                     </div>
                     <h3 class="text-lg font-semibold text-gray-900">Güvenli Sistem</h3>
                     <p class="mt-2 text-gray-600">En son güvenlik teknolojileriyle korunan güvenli bir platform.</p>
                 </div>
-                <div class="bg-white p-6 rounded-lg shadow-sm">
+                <div class="bg-white p-6 rounded-lg shadow-xs">
                     <div class="bg-indigo-50 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
                         <i data-lucide="headphones" class="h-6 w-6 text-indigo-600"></i>
                     </div>
@@ -148,7 +147,7 @@
 
     <!-- Footer -->
     <footer class="bg-gray-900 text-white mt-16 sm:mt-24 lg:mt-32">
-        <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
                 <div>
                     <div class="flex items-center">
@@ -227,9 +226,6 @@
         </div>
     </footer>
 
-    <script>
-        lucide.createIcons();
-    </script>
 </body>
 
 </html>

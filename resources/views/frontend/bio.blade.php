@@ -5,8 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $user->name . ' ' . $user->surname }} Profile Page</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         .social-link {
             transition: all 0.2s ease-in-out;
@@ -44,7 +43,7 @@
             onclick="event.stopPropagation()" />
     </div>
 
-    <div class="min-h-screen bg-gradient-to-br from-blue-500 to-purple-600 p-4 sm:p-8 flex items-center justify-center">
+    <div class="min-h-screen bg-linear-to-br from-blue-500 to-purple-600 p-4 sm:p-8 flex items-center justify-center">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl p-6 sm:p-8">
             {{-- <!-- Profile Header --> --}}
             <div class="flex flex-col sm:flex-row items-center gap-6">
@@ -137,7 +136,7 @@
 
                 @foreach ($user->links as $link)
                     <a href="{{ $link['url'] }}" target="_blank"
-                        class="block mt-2 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl hover:from-blue-100 hover:to-purple-100 transition-colors">
+                        class="block mt-2 p-4 bg-linear-to-r from-blue-50 to-purple-50 rounded-xl hover:from-blue-100 hover:to-purple-100 transition-colors">
                         <div class="flex items-center gap-3">
                             <i data-lucide="link" class="w-5 h-5 text-purple-600"></i>
                             <div>
@@ -158,8 +157,6 @@
     </div>
 
     <script>
-        lucide.createIcons();
-
         const modal = document.getElementById('imageModal');
 
         function openModal() {
