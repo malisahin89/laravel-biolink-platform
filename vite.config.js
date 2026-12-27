@@ -11,6 +11,8 @@ export default defineConfig({
                 'resources/sass/app.scss',
                 'resources/js/app.js',
                 'resources/js/bootstrap-ui.js',
+                'resources/css/dashboard.css',
+                'resources/js/dashboard/app.js',
                 'resources/js/dashboard/biolink.js',
                 'resources/js/dashboard/profile-edit.js',
             ],

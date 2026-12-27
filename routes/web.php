@@ -34,18 +34,6 @@ Route::prefix('admin')->middleware(['auth'])->group(function () {
         Route::get('/two-step-verification', function () {return view('dashboard.auth.verification');})->name('dashboard.auth.verification');
     });
 
-    ////////////////////////////////////////CACHE CLEAR////////////////////////////////////////
-    Route::get('/cache-clear', function () {
-        Artisan::call('cache:clear');
-        Artisan::call('config:clear');
-        Artisan::call('view:clear');
-        Artisan::call('route:clear');
-        Artisan::call('config:cache');
-        Artisan::call('optimize:clear');
-        cache()->flush();
-        return '<ul><li>cache:clear</li><li>config:clear</li><li>view:clear</li><li>route:clear</li><li>config:clear</li><li>optimize:clear</li></ul><h3>All Caches Cleared!!!</h3><br><button><a href="/dashboard">Return Back</a></button>';
-    })->name('cacheclear');
-
 });
 
 ////////////////////////////////////////404 & 429////////////////////////////////////////

@@ -10,7 +10,7 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}">
     {{-- <script src="https://cdn.tailwindcss.com"></script> --}}
 
-    <link href="{{ asset('dashboard/style.css') }}" rel="stylesheet">
+    @vite(['resources/css/dashboard.css', 'resources/js/dashboard/app.js'])
 </head>
 
 <body x-data="{ page: '@yield('pagename', 'home')', 'loaded': true, 'darkMode': false, 'stickyMenu': false, 'sidebarToggle': false, 'scrollTop': false }" x-init="darkMode = JSON.parse(localStorage.getItem('darkMode'));
@@ -48,7 +48,6 @@ $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(valu
         <!-- ===== Content Area End ===== -->
     </div>
     <!-- ===== Page Wrapper End ===== -->
-    <script defer src="{{ asset('dashboard/bundle.js') }}"></script>
     @stack('scripts')
 </body>
 

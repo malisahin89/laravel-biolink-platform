@@ -8,7 +8,7 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <title>@yield('title', 'Two Step Verification')</title>
     <link rel="icon" href="{{ asset('favicon.ico') }}">
-    <link href="{{ asset('dashboard/style.css') }}" rel="stylesheet">
+    @vite(['resources/css/dashboard.css', 'resources/js/dashboard/app.js'])
 </head>
 
 <body x-data="{ page: 'verification', 'loaded': true, 'darkMode': false, 'stickyMenu': false, 'sidebarToggle': false, 'scrollTop': false }" x-init="darkMode = JSON.parse(localStorage.getItem('darkMode'));
@@ -123,7 +123,6 @@ $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(valu
         </div>
     </div>
     <!-- ===== Page Wrapper End ===== -->
-    <script defer src="{{ asset('dashboard/bundle.js') }}"></script>
 </body>
 
 </html>

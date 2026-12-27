@@ -56,6 +56,11 @@ class SmokeTest extends TestCase
         ]);
     }
 
+    public function test_cache_clear_endpoint_no_longer_exists(): void
+    {
+        $this->actingAs($this->user())->get('/admin/cache-clear')->assertNotFound();
+    }
+
     public function test_guests_are_redirected_from_the_dashboard(): void
     {
         $this->get('/admin')->assertRedirect('/login');
