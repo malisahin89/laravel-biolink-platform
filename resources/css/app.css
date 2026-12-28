@@ -1,16 +1,108 @@
-@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/instrument-sans';
+@import 'tailwindcss' source(none);
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../views/components';
+@source '../views/frontend';
+@source '../views/errors';
+@source '../views/auth/login.blade.php';
+@source '../views/auth/register.blade.php';
+@source '../views/welcome.blade.php';
+@source '../js/app.js';
+
+@theme {
+    --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+
+    --color-paper: #f7f7f2;
+    --color-ink: #16170f;
+    --color-muted: #5d5f52;
+    --color-line: #dcddd2;
+    --color-signal: #ff5a1f;
+    --color-signal-dark: #b93a0b;
+    --color-lime: #d9f55c;
+}
 
 @layer base {
+    body {
+        background-color: var(--color-paper);
+        color: var(--color-ink);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-display);
+        text-wrap: balance;
+    }
+
     button:not(:disabled),
     [role='button']:not(:disabled) {
         cursor: pointer;
     }
+
+    :focus-visible {
+        outline: 2px solid var(--color-signal);
+        outline-offset: 3px;
+    }
+
+    ::selection {
+        background-color: var(--color-lime);
+        color: var(--color-ink);
+    }
 }
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+@utility btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-ink);
+    padding: 0.75rem 1.35rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    transition:
+        background-color 0.15s,
+        color 0.15s;
+}
+
+@utility btn-solid {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+
+    &:hover {
+        background-color: var(--color-signal);
+        border-color: var(--color-signal);
+        color: var(--color-ink);
+    }
+}
+
+@utility btn-outline {
+    &:hover {
+        background-color: var(--color-ink);
+        color: var(--color-paper);
+    }
+}
+
+@utility field {
+    display: block;
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-line);
+    background-color: white;
+    padding: 0.8rem 1rem;
+    font-size: 1rem;
+
+    &:focus {
+        border-color: var(--color-ink);
+        outline: 2px solid var(--color-ink);
+        outline-offset: 0;
+    }
+
+    &[aria-invalid='true'] {
+        border-color: var(--color-signal-dark);
+    }
 }

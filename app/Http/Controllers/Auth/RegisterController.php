@@ -57,7 +57,13 @@ class RegisterController extends Controller implements HasMiddleware
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'terms' => ['accepted'],
         ], [
-            'terms.accepted' => 'You must accept the Terms & Conditions.',
+            'required' => 'Bu alan zorunludur.',
+            'email.email' => 'Geçerli bir e-posta adresi yaz.',
+            'email.unique' => 'Bu e-posta adresi zaten kayıtlı.',
+            'password.min' => 'Şifre en az 8 karakter olmalı.',
+            'password.confirmed' => 'Şifreler eşleşmiyor.',
+            'max' => 'En fazla :max karakter yazabilirsin.',
+            'terms.accepted' => 'Devam etmek için koşulları kabul etmelisin.',
         ]);
     }
 

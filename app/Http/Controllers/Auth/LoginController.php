@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller implements HasMiddleware
 {
@@ -40,5 +42,15 @@ class LoginController extends Controller implements HasMiddleware
             new Middleware('guest', except: ['logout']),
             new Middleware('auth', only: ['logout']),
         ];
+    }
+
+    /**
+     * The public pages are in Turkish, while the application locale stays English.
+     */
+    protected function sendFailedLoginResponse(Request $request)
+    {
+        throw ValidationException::withMessages([
+            $this->username() => ['E-posta veya şifre hatalı.'],
+        ]);
     }
 }

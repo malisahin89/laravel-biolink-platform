@@ -1,231 +1,134 @@
-<!DOCTYPE html>
-<html lang="tr">
+@php($host = request()->getHost())
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MaliSahin89 - Teknoloji Çözümleri</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+<x-layouts.public title="MaliSahin89 — Bütün bağlantıların tek adreste"
+    description="Profilini, sosyal hesaplarını ve bağlantılarını tek bir sayfada topla ve paylaş.">
 
-<body class="min-h-screen bg-linear-to-b from-gray-50 to-gray-100 overflow-x-hidden">
+    <header class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
+        <x-logo />
 
-    <!-- Header -->
-    <header class="bg-white shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <div class="flex items-center">
-                    <i data-lucide="rocket" class="h-8 w-8 text-indigo-600"></i>
-                    <span class="ml-2 text-xl font-bold text-gray-900">MaliSahin89</span>
-                </div>
-
-
-
-                <div class="flex items-center space-x-4">
-
-
-                    @auth
-                        <a href="{{ url('/admin') }}">
-                            <button
-                                class="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors">
-                                <i data-lucide="layout-dashboard" class="h-4 w-4 mr-2"></i>
-                                Dashboard
-                            </button>
-                        </a>
-                    @else
-                        <a href="{{ route('login') }}">
-                            <button
-                                class="flex items-center px-4 py-2 text-sm font-medium text-gray-700 hover:text-indigo-600 transition-colors">
-                                <i data-lucide="log-in" class="h-4 w-4 mr-2"></i>
-                                Giriş Yap
-                            </button>
-                        </a>
-
-                        @if (Route::has('register'))
-                            <a href="{{ route('register') }}">
-                                <button
-                                    class="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors">
-                                    <i data-lucide="user-plus" class="h-4 w-4 mr-2"></i>
-                                    Üye Ol
-                                </button>
-                            </a>
-                        @endif
-                    @endauth
-
-
-
-
-                </div>
-
-
-            </div>
-        </div>
+        <nav class="flex items-center gap-4 sm:gap-6">
+            @auth
+                <a href="{{ route('dashboard.index') }}" class="btn btn-solid">Panele git</a>
+            @else
+                <a href="{{ route('login') }}" class="whitespace-nowrap text-sm font-semibold underline-offset-4 hover:underline">Giriş yap</a>
+                <a href="{{ route('register') }}" class="btn btn-solid max-sm:px-4">Kaydol</a>
+            @endauth
+        </nav>
     </header>
 
-    <!-- Main Content -->
     <main>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <!-- Hero Section -->
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-10">
-                <div class="lg:w-1/2">
-                    <h1 class="text-4xl font-extrabold text-gray-900 sm:text-5xl">
-                        Geleceğin Teknolojisine
-                        <span class="block text-indigo-600">Hoş Geldiniz</span>
-                    </h1>
-                    <p class="mt-6 text-xl text-gray-500">
-                        En yeni teknolojileri keşfedin, uzmanlarla bağlantı kurun ve dijital dünyada yerinizi alın.
+        <section class="mx-auto grid max-w-6xl gap-16 px-5 pb-20 pt-10 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:pb-28 lg:pt-16">
+            <div class="min-w-0">
+                <h1 class="text-[clamp(2.75rem,7.5vw,5.75rem)] font-extrabold leading-[1.06] tracking-[-0.035em]">
+                    Tek adres.<br>
+                    Bütün <span class="bg-lime px-2 [box-decoration-break:clone]">bağlantıların.</span>
+                </h1>
+
+                <p class="mt-7 max-w-md text-lg leading-relaxed text-muted">
+                    Fotoğrafın, kısa tanıtımın, sosyal hesapların ve istediğin her link; paylaşması kolay tek bir sayfada.
+                </p>
+
+                <div class="mt-9 max-w-md">
+                    <label for="preview-name" class="text-sm font-semibold">Adını yaz, adresini gör</label>
+                    <input id="preview-name" type="text" data-slug-input autocomplete="off" placeholder="Ad Soyad" class="field mt-2">
+
+                    <p class="mt-3 break-all text-sm text-muted">
+                        {{ $host }}/@<span data-slug-output class="font-semibold text-ink">adsoyad</span>
                     </p>
-                    <div class="mt-8 space-y-4 sm:space-y-0 sm:flex sm:space-x-4">
-                        <button
-                            class="w-full sm:w-auto flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 transition-colors">
-                            Hemen Başla
-                        </button>
-                        <button
-                            class="w-full sm:w-auto flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-lg text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors">
-                            Daha Fazla Bilgi
-                        </button>
-                    </div>
-                </div>
-                <div class="lg:w-1/2">
-                    <img class="w-full h-auto rounded-lg shadow-xl"
-                        src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80"
-                        alt="Modern çalışma ortamı">
+
+                    <a href="{{ auth()->check() ? route('showprofile', auth()->user()) : route('register') }}" class="btn btn-solid mt-6">
+                        {{ auth()->check() ? 'Sayfanı görüntüle' : 'Sayfanı oluştur' }}
+                        <i data-lucide="arrow-right" class="size-4"></i>
+                    </a>
                 </div>
             </div>
 
-            <!-- Features -->
-            <div class="mt-16 sm:mt-24 lg:mt-32 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                <div class="bg-white p-6 rounded-lg shadow-xs">
-                    <div class="bg-indigo-50 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
-                        <i data-lucide="rocket" class="h-6 w-6 text-indigo-600"></i>
+            {{-- Illustration of a profile page; the person is made up. --}}
+            <figure class="mx-auto w-full max-w-sm">
+                <div aria-hidden="true" class="rotate-2 rounded-[2rem] border border-ink bg-white p-6 shadow-[10px_10px_0_var(--color-ink)]">
+                    <div class="flex items-center gap-4">
+                        <span class="grid size-16 shrink-0 place-items-center rounded-full bg-signal font-display text-2xl font-bold">DY</span>
+                        <div>
+                            <p class="font-display text-2xl font-bold tracking-tight">Deniz Yılmaz</p>
+                            <p class="text-sm text-muted">@denizyilmaz</p>
+                        </div>
                     </div>
-                    <h3 class="text-lg font-semibold text-gray-900">Hızlı Başlangıç</h3>
-                    <p class="mt-2 text-gray-600">Dakikalar içinde hesabınızı oluşturun ve platformun tüm özelliklerine
-                        erişin.</p>
-                </div>
-                <div class="bg-white p-6 rounded-lg shadow-xs">
-                    <div class="bg-indigo-50 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
-                        <i data-lucide="shield" class="h-6 w-6 text-indigo-600"></i>
-                    </div>
-                    <h3 class="text-lg font-semibold text-gray-900">Güvenli Sistem</h3>
-                    <p class="mt-2 text-gray-600">En son güvenlik teknolojileriyle korunan güvenli bir platform.</p>
-                </div>
-                <div class="bg-white p-6 rounded-lg shadow-xs">
-                    <div class="bg-indigo-50 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
-                        <i data-lucide="headphones" class="h-6 w-6 text-indigo-600"></i>
-                    </div>
-                    <h3 class="text-lg font-semibold text-gray-900">7/24 Destek</h3>
-                    <p class="mt-2 text-gray-600">Uzman ekibimiz her zaman yanınızda, sorularınıza anında yanıt alın.
-                    </p>
-                </div>
-            </div>
+                    <p class="mt-4 text-sm leading-relaxed text-muted">İllüstratör. Yeni işler, atölye tarihleri ve dükkân aşağıda.</p>
 
-            <!-- Content Section -->
-            <div class="mt-16 sm:mt-24 lg:mt-32">
-                <div class="bg-white rounded-xl shadow-lg p-8">
-                    <h2 class="text-3xl font-bold text-gray-900 mb-8">Teknoloji Dünyasında Öncü</h2>
-                    <div class="prose prose-lg max-w-none text-gray-600">
-                        <p class="mb-6">
-                            Teknolojiyi herkes için erişilebilir kılmak amacıyla çıktığımız bu yolda; web geliştirme,
-                            mobil uygulama, UI/UX tasarımı, danışmanlık ve SEO gibi alanlarda kaliteli çözümler
-                            sunuyoruz.
-                        </p>
-                        <p class="mb-6">
-                            İhtiyacınıza özel teknolojik altyapılar ve yazılımlar geliştirerek işletmenizi dijital çağa
-                            hazırlıyoruz. Güvenli altyapımız, kullanıcı dostu arayüzlerimiz ve uzman desteğimizle her
-                            zaman yanınızdayız.
-                        </p>
-                        <p>
-                            MaliSahin89, yalnızca bir teknoloji şirketi değil; aynı zamanda size değer katan dijital bir
-                            yol arkadaşıdır.
-                        </p>
+                    <div class="mt-5 space-y-2.5">
+                        @foreach (['Portfolyo', 'Baskı dükkânı', 'Atölye kayıt formu'] as $label)
+                            <div @class(['flex items-center justify-between rounded-xl border border-ink px-4 py-3.5 text-sm font-semibold', 'bg-lime' => $loop->first])>
+                                {{ $label }}
+                                <i data-lucide="arrow-up-right" class="size-4"></i>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <div class="mt-5 flex justify-center gap-5">
+                        <i data-lucide="instagram" class="size-5"></i>
+                        <i data-lucide="youtube" class="size-5"></i>
+                        <i data-lucide="linkedin" class="size-5"></i>
                     </div>
                 </div>
+                <figcaption class="mt-7 text-center text-xs text-muted">Örnek sayfa</figcaption>
+            </figure>
+        </section>
+
+        <section class="bg-ink text-paper">
+            <div class="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:py-28">
+                <h2 class="text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">Üç adımda yayındasın.</h2>
+
+                <ol class="divide-y divide-paper/20 border-y border-paper/20">
+                    @foreach ([
+                        ['Kaydol', 'Adın, e-postan ve bir şifre yeterli. Adresin adından ve soyadından oluşur.'],
+                        ['Doldur', 'Panelden fotoğrafını, tanıtımını, sosyal hesaplarını ve linklerini ekle. Linkleri sürükleyip sırala.'],
+                        ['Paylaş', 'Adresini biyografine, imzana ya da kartvizitine koy. Kullanıcı adını istediğin zaman değiştirebilirsin.'],
+                    ] as [$step, $text])
+                        <li class="grid grid-cols-[2.5rem_1fr] gap-y-2 py-7 sm:grid-cols-[3rem_9rem_1fr] sm:items-baseline">
+                            <span class="font-display text-sm text-signal">0{{ $loop->iteration }}</span>
+                            <h3 class="text-2xl font-bold">{{ $step }}</h3>
+                            <p class="leading-relaxed text-paper/70 max-sm:col-start-2">{{ $text }}</p>
+                        </li>
+                    @endforeach
+                </ol>
             </div>
-        </div>
+        </section>
+
+        <section class="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
+            <h2 class="max-w-xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">Sayfanda ne görünür?</h2>
+
+            <dl class="mt-12 grid gap-x-12 sm:grid-cols-2">
+                @foreach ([
+                    'Profil' => 'Fotoğraf, ad soyad, kullanıcı adı ve kısa tanıtım.',
+                    'Sosyal hesaplar' => 'GitHub, Facebook, X, LinkedIn, Instagram ve YouTube.',
+                    'Kendi linklerin' => 'Başlığını senin verdiğin, sırasını senin belirlediğin bağlantılar.',
+                    'İletişim' => 'E-posta adresin ve eklersen telefon numaran. Bunlar sayfayı açan herkese görünür.',
+                ] as $term => $detail)
+                    <div class="border-t border-ink py-6">
+                        <dt class="font-display text-xl font-bold">{{ $term }}</dt>
+                        <dd class="mt-2 max-w-sm leading-relaxed text-muted">{{ $detail }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+        </section>
+
+        @guest
+            <section class="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
+                <div class="flex flex-col items-start gap-8 rounded-[2rem] bg-signal px-7 py-12 sm:px-12 lg:flex-row lg:items-center lg:justify-between">
+                    <h2 class="max-w-lg text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-5xl">Adresin seni bekliyor.</h2>
+                    <a href="{{ route('register') }}" class="btn bg-ink text-paper hover:bg-paper hover:text-ink">Ücretsiz kaydol</a>
+                </div>
+            </section>
+        @endguest
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-gray-900 text-white mt-16 sm:mt-24 lg:mt-32">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-                <div>
-                    <div class="flex items-center">
-                        <i data-lucide="rocket" class="h-8 w-8 text-indigo-400"></i>
-                        <span class="ml-2 text-xl font-bold">MaliSahin89</span>
-                    </div>
-                    <p class="mt-4 text-gray-400">
-                        Geleceğin teknolojisini bugünden keşfedin.
-                    </p>
-                    <div class="flex space-x-4 mt-6">
-                        <a href="#" class="text-gray-400 hover:text-indigo-400 transition-colors">
-                            <i data-lucide="facebook" class="h-6 w-6"></i>
-                        </a>
-                        <a href="#" class="text-gray-400 hover:text-indigo-400 transition-colors">
-                            <i data-lucide="twitter" class="h-6 w-6"></i>
-                        </a>
-                        <a href="#" class="text-gray-400 hover:text-indigo-400 transition-colors">
-                            <i data-lucide="instagram" class="h-6 w-6"></i>
-                        </a>
-                        <a href="#" class="text-gray-400 hover:text-indigo-400 transition-colors">
-                            <i data-lucide="linkedin" class="h-6 w-6"></i>
-                        </a>
-                    </div>
-                </div>
-                <div>
-                    <h3 class="text-lg font-semibold mb-4">Hızlı Bağlantılar</h3>
-                    <ul class="space-y-2">
-                        <li><a href="https://malisahin.com" class="text-gray-400 hover:text-indigo-400">Anasayfa</a>
-                        </li>
-                        <li><a href="https://malisahin.com" class="text-gray-400 hover:text-indigo-400">Hakkımızda</a>
-                        </li>
-                        <li><a href="https://malisahin.com" class="text-gray-400 hover:text-indigo-400">Hizmetler</a>
-                        </li>
-                        <li><a href="https://malisahin.com" class="text-gray-400 hover:text-indigo-400">Blog</a></li>
-                        <li><a href="https://malisahin.com" class="text-gray-400 hover:text-indigo-400">İletişim</a>
-                        </li>
-                    </ul>
-                </div>
-                <div>
-                    <h3 class="text-lg font-semibold mb-4">Hizmetlerimiz</h3>
-                    <ul class="space-y-2">
-                        <li><a href="https://malisahin.com" class="text-gray-400 hover:text-indigo-400">Web
-                                Geliştirme</a></li>
-                        <li><a href="https://malisahin.com" class="text-gray-400 hover:text-indigo-400">Mobil
-                                Uygulama</a></li>
-                        <li><a href="https://malisahin.com" class="text-gray-400 hover:text-indigo-400">UI/UX
-                                Tasarım</a></li>
-                        <li><a href="https://malisahin.com"
-                                class="text-gray-400 hover:text-indigo-400">Danışmanlık</a></li>
-                        <li><a href="https://malisahin.com" class="text-gray-400 hover:text-indigo-400">SEO</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h3 class="text-lg font-semibold mb-4">İletişim</h3>
-                    <ul class="space-y-4">
-                        <li class="flex items-center">
-                            <i data-lucide="map-pin" class="h-5 w-5 text-indigo-400 mr-2"></i>
-                            <span class="text-gray-400">ORDU, Türkiye</span>
-                        </li>
-                        <li class="flex items-center">
-                            <i data-lucide="phone" class="h-5 w-5 text-indigo-400 mr-2"></i>
-                            <span class="text-gray-400">+90 (999) 999 99 99</span>
-                        </li>
-                        <li class="flex items-center">
-                            <i data-lucide="mail" class="h-5 w-5 text-indigo-400 mr-2"></i>
-                            <span class="text-gray-400">info@MaliSahin.com</span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-            <div class="border-t border-gray-800 mt-12 pt-8">
-                <p class="text-center text-gray-400">
-                    © 2024 MaliSahin.com. Tüm hakları saklıdır.
-                </p>
-            </div>
+    <footer class="border-t border-line">
+        <div class="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <p>© {{ now()->year }} MaliSahin89 · Ordu, Türkiye</p>
+            <p class="flex gap-6">
+                <a href="https://malisahin.com" class="underline-offset-4 hover:underline">malisahin.com</a>
+                <a href="https://github.com/malisahin89" class="underline-offset-4 hover:underline">GitHub</a>
+            </p>
         </div>
     </footer>
-
-</body>
-
-</html>
+</x-layouts.public>
