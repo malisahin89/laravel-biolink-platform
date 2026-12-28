@@ -11,7 +11,7 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    private const PASSWORD = '11223344';
+    private const PASSWORD = 'PASSWORD';
 
     /**
      * The owner's account with its public page, and the administrator.

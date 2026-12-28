@@ -18,7 +18,7 @@ class SeederTest extends TestCase
 
         $this->assertSame(2, User::count());
         $this->assertTrue(User::where('username', 'admin')->firstOrFail()->isAdmin());
-        $this->assertTrue(Hash::check('11223344', User::where('username', 'malisahin')->value('password')));
+        $this->assertTrue(Hash::check('PASSWORD', User::where('username', 'malisahin')->value('password')));
         $this->get('/malisahin')->assertOk()->assertSee('/malisahin/link/01MAX1H38HDD43MZ3D20RV5B65');
     }
 }
