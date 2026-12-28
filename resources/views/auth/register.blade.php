@@ -6,6 +6,10 @@
             <x-form.input name="name" label="Ad" autocomplete="given-name" autofocus />
             <x-form.input name="surname" label="Soyad" autocomplete="family-name" />
         </div>
+        <div>
+            <x-form.input name="username" label="Kullanıcı adı" autocomplete="username" autocapitalize="none" spellcheck="false" data-username="{{ route('register.username') }}" />
+            <p data-username-error role="alert" class="mt-1.5 text-sm text-signal-dark" hidden></p>
+        </div>
         <x-form.input name="email" type="email" label="E-posta" autocomplete="email" />
         <x-form.input name="password" type="password" label="Şifre (en az 8 karakter)" autocomplete="new-password" minlength="8" />
         <x-form.input name="password_confirmation" type="password" label="Şifre tekrar" autocomplete="new-password" />

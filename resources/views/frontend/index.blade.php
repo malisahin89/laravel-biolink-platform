@@ -79,7 +79,7 @@
 
                 <ol class="divide-y divide-paper/20 border-y border-paper/20">
                     @foreach ([
-                        ['Kaydol', 'Adın, e-postan ve bir şifre yeterli. Adresin adından ve soyadından oluşur.'],
+                        ['Kaydol', 'Adın, e-postan ve bir şifre yeterli. Kullanıcı adını sen seçersin.'],
                         ['Doldur', 'Panelden fotoğrafını, tanıtımını, sosyal hesaplarını ve linklerini ekle. Linkleri sürükleyip sırala.'],
                         ['Paylaş', 'Adresini biyografine, imzana ya da kartvizitine koy. Kullanıcı adını istediğin zaman değiştirebilirsin.'],
                     ] as [$step, $text])

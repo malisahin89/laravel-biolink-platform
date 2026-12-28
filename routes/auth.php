@@ -22,6 +22,7 @@ Route::middleware('guest')->group(function () {
 
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
 Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:5,1,register')->name('register.post');
+Route::get('/register/username', [RegisterController::class, 'checkUsername'])->middleware('throttle:60,1,username')->name('register.username');
 Route::get('/register/code', [RegisterController::class, 'showCodeForm'])->name('register.code');
 Route::post('/register/code', [RegisterController::class, 'verify'])->middleware('throttle:10,1,register-code')->name('register.verify');
 Route::post('/register/resend', [RegisterController::class, 'resend'])->middleware('throttle:3,1,register-resend')->name('register.resend');

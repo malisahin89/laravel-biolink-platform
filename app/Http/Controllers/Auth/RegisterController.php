@@ -13,6 +13,7 @@ use App\Support\ReleasedUsernames;
 use App\Support\ReservedUsernames;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -20,6 +21,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -49,10 +51,19 @@ class RegisterController extends Controller implements HasMiddleware
     {
         // Coming back to fix the address keeps what was already typed.
         if (! $request->old() && $pending = $request->session()->get(self::SESSION_KEY)) {
-            $request->session()->flashInput(Arr::only($pending, ['name', 'surname', 'email']));
+            $request->session()->flashInput(Arr::only($pending, ['name', 'surname', 'username', 'email']));
         }
 
         return view('auth.register');
+    }
+
+    /** Tells the form, while it is being filled in, why a username cannot be used. */
+    public function checkUsername(Request $request): JsonResponse
+    {
+        $form = new RegisterRequest;
+        $validator = Validator::make($request->only('username'), ['username' => $form->rules()['username']], $form->messages());
+
+        return response()->json(['error' => $validator->errors()->first('username') ?: null]);
     }
 
     public function register(RegisterRequest $request): RedirectResponse
@@ -60,7 +71,7 @@ class RegisterController extends Controller implements HasMiddleware
         $data = $request->validated();
 
         $this->sendCode($request, [
-            ...Arr::only($data, ['name', 'surname', 'email']),
+            ...Arr::only($data, ['name', 'surname', 'username', 'email']),
             'password' => Hash::make($data['password']),
         ]);
 
@@ -114,6 +125,13 @@ class RegisterController extends Controller implements HasMiddleware
                 return redirect()->route('register')->withErrors(['email' => 'Bu e-posta adresi zaten kayıtlı.']);
             }
 
+            // A chosen username is never swapped for another one behind the member's back.
+            if (isset($pending['username']) && (User::where('username', $pending['username'])->exists() || ReleasedUsernames::isHeld($pending['username']))) {
+                return redirect()->route('register')
+                    ->withInput(Arr::only($pending, ['name', 'surname', 'username', 'email']))
+                    ->withErrors(['username' => 'Bu kullanıcı adı az önce alındı, başka bir ad seç.']);
+            }
+
             try {
                 $user = $this->create($pending);
                 break;
@@ -157,7 +175,7 @@ class RegisterController extends Controller implements HasMiddleware
         $user = new User([
             'name' => $data['name'],
             'surname' => $data['surname'],
-            'username' => $this->generateUniqueUsername(Str::slug($data['name'].$data['surname'])),
+            'username' => $data['username'] ?? $this->generateUniqueUsername(Str::slug($data['name'].$data['surname'])),
             'links' => [],
             'email' => $data['email'],
             'password' => $data['password'], // already hashed

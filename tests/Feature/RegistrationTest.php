@@ -61,4 +61,39 @@ class RegistrationTest extends TestCase
 
         $this->assertSame(0, User::count());
     }
+
+    public function test_the_chosen_username_is_used(): void
+    {
+        $code = $this->requestCode(['username' => 'countess']);
+        $this->post('/register/code', ['code' => $code])->assertRedirect('/admin');
+
+        $this->assertSame('countess', User::sole()->username);
+    }
+
+    public function test_taken_reserved_or_malformed_usernames_are_refused(): void
+    {
+        User::factory()->create(['username' => 'countess']);
+
+        foreach (['countess', 'admin', 'a b'] as $username) {
+            $this->post('/register', ['username' => $username])->assertSessionHasErrors('username');
+        }
+    }
+
+    public function test_the_form_can_ask_whether_a_username_is_free(): void
+    {
+        User::factory()->create(['username' => 'countess']);
+
+        $this->getJson('/register/username?username=countess')->assertExactJson(['error' => 'Bu kullanıcı adı zaten kullanılıyor.']);
+        $this->getJson('/register/username?username=ada')->assertExactJson(['error' => null]);
+    }
+
+    public function test_a_username_taken_before_the_code_is_entered_is_not_swapped(): void
+    {
+        $code = $this->requestCode(['username' => 'countess']);
+        User::factory()->create(['username' => 'countess']);
+
+        $this->post('/register/code', ['code' => $code])->assertRedirect('/register')->assertSessionHasErrors('username');
+
+        $this->assertSame(1, User::count());
+    }
 }

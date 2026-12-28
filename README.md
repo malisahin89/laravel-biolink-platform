@@ -1,48 +1,68 @@
-<div align="center">
+# Laravel BioLink Platform
 
-# 🔗 Laravel BioLink Platform
+Üyelerin kendi adresinde (`site.com/kullaniciadi`) profilini, sosyal hesaplarını ve bağlantılarını paylaştığı bir platform. Laravel 13 ile yazılmıştır, arayüzü Türkçedir.
 
-**Tek adres. Bütün bağlantıların.** Kendi kullanıcı adınla bir sayfa aç, sosyal hesaplarını ve bağlantılarını tek yerden paylaş.
+[Tanıtım videosu](https://youtu.be/ckWqxEljBxE) | [Çalışma anı](https://youtu.be/ckWqxEljBxE?t=164)
 
-![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)
-![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
-[![Lisans](https://img.shields.io/badge/Lisans-MIT-green)](LICENSE)
+![Ana sayfa](SCREENSHOT/pc/public/01-ana-sayfa.png)
 
-[Video](https://youtu.be/ckWqxEljBxE) · [Demo](https://youtu.be/ckWqxEljBxE?t=164) · [Kurulum](#-kurulum) · [Ekran görüntüleri](#-ekran-görüntüleri)
+## İçindekiler
 
-<img src="SCREENSHOT/pc/public/01-ana-sayfa.png" alt="Ana sayfa" width="800">
+- [Özellikler](#özellikler)
+- [Ekran görüntüleri](#ekran-görüntüleri)
+- [Teknolojiler](#teknolojiler)
+- [Kurulum](#kurulum)
+- [E-posta ve kuyruk](#e-posta-ve-kuyruk)
+- [Komutlar](#komutlar)
+- [Kurallar ve sınırlar](#kurallar-ve-sınırlar)
+- [Testler](#testler)
 
-</div>
+## Özellikler
 
-## ✨ Özellikler
+### Üyeler
 
-| | |
-|---|---|
-| **Profil sayfası** | `site.com/kullaniciadi` adresi, profil fotoğrafı, sosyal hesaplar, QR kod |
-| **Bağlantılar** | Sürükle-bırak sıralama |
-| **İstatistik** | Son 30 günün görüntülenme ve tıklanmaları |
-| **Hesap** | E-posta koduyla kayıt, şifre sıfırlama, e-posta ve şifre değiştirme, hesap silme |
-| **Gizlilik** | E-posta adresi varsayılan olarak gizli |
-| **Yönetim** | Kullanıcılar, durum ve rol, içerik kaldırma, site istatistikleri, işlem logu |
-| **Yasal sayfalar** | Kullanım Koşulları ve Gizlilik, panelden düzenlenir |
-| **Arayüz** | Responsive; panelde açık ve koyu tema |
+- Ad, soyad, e-posta ve şifreyle kayıt. Hesap, e-postaya gelen kod girildikten sonra açılır.
+- Kullanıcı adı kayıtta seçilir (ad ve soyaddan öneri gelir), profil ekranından değiştirilebilir.
+- Profil fotoğrafı, biyografi, telefon ve GitHub, Instagram, YouTube, LinkedIn, X, Facebook hesapları.
+- Sürükle-bırak sıralanan, tek tek açılıp kapatılabilen bağlantılar.
+- Profil sayfasının QR kodu.
+- Son 30 günün görüntülenme ve tıklanma istatistikleri.
+- Şifre ve e-posta değiştirme, şifre sıfırlama, hesap silme.
 
-## 📸 Ekran Görüntüleri
+### Yönetim
+
+- Kullanıcı arama ve filtreleme.
+- Hesap durumu (aktif, pasif, engelli) ve rol değiştirme, hesap silme.
+- Hesabı kapatmadan tek bir içeriği kaldırma: fotoğraf, biyografi, sosyal hesap veya bağlantı.
+- Kullanıcıya şifre sıfırlama bağlantısı gönderme.
+- Site istatistikleri, işlem logu, önbellek temizleme.
+- Kullanım Koşulları ve Gizlilik sayfalarını panelden düzenleme.
+
+## Ekran görüntüleri
 
 | Profil sayfası | Panel |
 |---|---|
 | ![Profil sayfası](SCREENSHOT/pc/public/09-bio-profili.png) | ![Panel](SCREENSHOT/pc/user/01-panel.png) |
 | **Profil düzenleme** | **Bağlantılar** |
 | ![Profil düzenleme](SCREENSHOT/pc/user/02-profil-duzenle.png) | ![Bağlantılar](SCREENSHOT/pc/user/03-biolink.png) |
-| **Giriş** | **Kayıt** |
-| ![Giriş](SCREENSHOT/pc/public/02-giris.png) | ![Kayıt](SCREENSHOT/pc/public/03-kayit.png) |
+| **İstatistik** | **Kullanıcı yönetimi** |
+| ![İstatistik](SCREENSHOT/pc/user/04-istatistik.png) | ![Kullanıcı yönetimi](SCREENSHOT/pc/admin/01-kullanicilar.png) |
 
-Tüm ekranlar (yönetim paneli ve hata sayfaları dahil): [bilgisayar](SCREENSHOT/pc) · [tablet](SCREENSHOT/tablet) · [telefon](SCREENSHOT/phone)
+Tüm ekranlar: [bilgisayar](SCREENSHOT/pc), [tablet](SCREENSHOT/tablet), [telefon](SCREENSHOT/phone)
 
-## 🚀 Kurulum
+## Teknolojiler
 
-**Gereksinimler:** PHP 8.3+ (GD eklentisiyle), MySQL, Composer 2, Node.js 20.19+ veya 22.12+
+| Katman | Kullanılan |
+|---|---|
+| Backend | PHP 8.3+, Laravel 13, Laravel Fortify (giriş ve şifre sıfırlama) |
+| Arayüz | Blade, Tailwind CSS 4, Vite, Lucide, SortableJS, qrcode |
+| Görsel işleme | Intervention Image (GD) |
+| Veritabanı | MySQL |
+| Kalite | PHPUnit, Larastan, Pint, GitHub Actions |
+
+## Kurulum
+
+Gereksinimler: PHP 8.3+ (GD eklentisiyle), Composer 2, MySQL, Node.js 20.19+ veya 22.12+
 
 ```bash
 git clone https://github.com/malisahin89/laravel-biolink-platform.git
@@ -56,67 +76,80 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Boş bir MySQL veritabanı oluştur ve bilgilerini `.env` dosyasına yaz:
+Boş bir MySQL veritabanı oluştur ve `.env` dosyasını düzenle:
 
 ```ini
-DB_DATABASE=veritabani_adi
-DB_USERNAME=kullanici_adi
-DB_PASSWORD=sifre
+APP_URL=http://localhost:8000
+DB_DATABASE=laravel_biolink_platform
+DB_USERNAME=root
+DB_PASSWORD=
 ```
 
-Sonra:
+Ardından:
 
 ```bash
 php artisan migrate
 php artisan storage:link
-php artisan serve        # http://localhost:8000
+php artisan serve
 ```
 
-Sunucu, kuyruk, log ve Vite'ı birlikte çalıştırmak için `composer dev` kullanabilirsin.
+Geliştirme sırasında sunucu, kuyruk, log ve Vite'ı birlikte çalıştırmak için `composer dev` kullanılabilir.
 
-### İlk admin
+### İlk yönetici
 
-Siteden kayıt ol (yerelde kayıt kodu `storage/logs/laravel.log` dosyasına düşer), sonra:
+Siteden kayıt ol, sonra hesaba admin rolü ver:
 
 ```bash
 php artisan users:role you@example.com admin
 ```
 
-Admin hesabının profil sayfası olmaz; kendi sayfan için ayrı bir hesap kullan.
+Admin hesaplarının profil sayfası yoktur. Kendi profil sayfan için ayrı bir hesap kullan.
 
-Alternatif olarak `php artisan migrate --seed`, sahibin profilini ve bir admin hesabını oluşturur.
+Alternatif olarak `php artisan migrate --seed`, proje sahibinin örnek profilini ve bir admin hesabını oluşturur. Bu hesapların şifresi `database/seeders/DatabaseSeeder.php` içinde açık yazılıdır; internete açık bir kurulumda hemen değiştir.
 
-> [!WARNING]
-> Seeder şifresi `database/seeders/DatabaseSeeder.php` içinde yazılıdır. İnternete açık bir kurulumda hemen değiştir.
+## E-posta ve kuyruk
 
-## ✉️ E-posta ve Kuyruk
-
-Kayıt kodu, şifre sıfırlama ve e-posta değiştirme bağlantıları mail ile gönderilir. `MAIL_MAILER=log` iken `storage/logs/laravel.log` dosyasına yazılır; gerçek gönderim için `.env` içinde SMTP ayarla. `APP_URL` sitenin gerçek adresi olmalı.
+Kayıt kodu, şifre sıfırlama ve e-posta onayı mail ile gönderilir. Varsayılan `MAIL_MAILER=log` ayarında mailler `storage/logs/laravel.log` dosyasına yazılır. Gerçek gönderim için `.env` içinde SMTP ayarla ve `APP_URL` değerini sitenin gerçek adresi yap.
 
 | `QUEUE_CONNECTION` | Davranış |
 |---|---|
-| `deferred` (varsayılan) | Mail, sayfa döndükten sonra gönderilir. Worker ve cron gerekmez (paylaşımlı hosting için uygun). Başarısız mail yeniden denenmez, hata loga yazılır. |
-| `database` | Yeniden deneme için. `php artisan queue:work` çalışmalı (`composer dev` bunu kendisi yapar); her yayından sonra `php artisan queue:restart`. |
+| `deferred` (varsayılan) | Mail, sayfa döndükten sonra gönderilir. Worker ve cron gerekmez. Başarısız mail yeniden denenmez, hata loga yazılır. |
+| `database` | Başarısız mail yeniden denenebilir. `php artisan queue:work` çalışmalı ve her yayından sonra `php artisan queue:restart` verilmelidir. |
 
-## 👤 Hesap Kuralları
+## Komutlar
 
-- Eski `/@kullaniciadi` adresleri `/kullaniciadi` adresine yönlendirilir.
-- Bir route'la veya `public/` içindeki bir dosyayla çakışan kullanıcı adları reddedilir. Yeni route ekledikten sonra `php artisan users:check-usernames` çalıştır.
-- Bırakılan kullanıcı adı 90 gün boyunca başkasına verilmez.
-- Admin hesapları yalnızca yönetim içindir: profil ekranları ve herkese açık sayfaları yoktur. Admin, yönetim ekranlarından kendi hesabını değiştiremez.
+| Komut | Açıklama |
+|---|---|
+| `php artisan users:role {email} {user\|admin}` | Hesabın rolünü değiştirir. |
+| `php artisan users:check-usernames` | Kullanıcı adı yüzünden sayfasına ulaşılamayan üyeleri listeler. Yeni route ekledikten sonra çalıştır. |
 
-## 🧪 Testler
+## Kurallar ve sınırlar
+
+| Konu | Kural |
+|---|---|
+| Kullanıcı adı | En az 3 karakter. Route veya `public/` dosyasıyla çakışan adlar alınamaz. |
+| Bırakılan kullanıcı adı | 90 gün boyunca başkasına verilmez. |
+| Şifre | En az 8 karakter. |
+| Kayıt kodu | 10 dakika geçerli, en fazla 5 deneme. |
+| Mail | Aynı adrese aynı türden saatte en fazla 5 mail. |
+| Bağlantılar | En fazla 50, yalnızca `http` ve `https`. |
+| Biyografi | En fazla 1000 karakter. |
+| Profil fotoğrafı | JPG, PNG veya GIF, en fazla 4 MB. 800x800 sınırında WebP olarak saklanır. |
+| E-posta görünürlüğü | Profil sayfasında varsayılan olarak gizli. |
+| İstatistik | Üyenin kendi ziyaretleri ve bilinen botlar sayılmaz. |
+
+## Testler
 
 ```bash
 composer test
-composer analyse         # Larastan
+composer analyse
 vendor/bin/pint --test
 ```
 
-## 🛠️ Teknolojiler
+## Lisans
 
-[Laravel 13](https://laravel.com) · [Laravel Fortify](https://laravel.com/docs/fortify) · [Tailwind CSS 4](https://tailwindcss.com) · [Vite](https://vite.dev) · [MySQL](https://www.mysql.com)
+[MIT](LICENSE)
 
-## 📄 Lisans ve Geliştirici
+## Geliştirici
 
-[MIT Lisansı](LICENSE) · **Muhammet Ali ŞAHİN** — [LinkedIn](https://www.linkedin.com/in/muhammetalisahin/)
+Muhammet Ali ŞAHİN - [LinkedIn](https://www.linkedin.com/in/muhammetalisahin/)
