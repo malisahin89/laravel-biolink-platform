@@ -7,6 +7,7 @@ use App\Models\AdminLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -15,17 +16,43 @@ class SiteController extends Controller
 {
     public function stats(): View
     {
-        $since = today()->subDays(29);
+        $zone = config('app.display_timezone');
+        $since = today($zone)->subDays(29);
+        // The same moment, as timestamps are stored.
+        $sinceStored = $since->copy()->utc();
         $recent = fn () => DB::table('profile_stats')->where('date', '>=', $since->toDateString());
 
+        // One value per day, including the days without any activity.
+        $days = collect(range(0, 29))->map(fn (int $offset) => $since->copy()->addDays($offset));
+        $series = fn (Collection $values) => $days->map(fn ($day) => [
+            'date' => $day->format('d.m'),
+            'value' => (int) ($values[$day->toDateString()] ?? 0),
+        ]);
+        $hits = fn (string $operator) => $recent()
+            ->where('link_id', $operator, '')
+            ->groupBy('date')
+            ->selectRaw('date, sum(hits) as total')
+            ->get()
+            ->mapWithKeys(fn (object $row) => [substr($row->date, 0, 10) => $row->total]);
+        $signups = User::where('role', 'user')
+            ->where('created_at', '>=', $sinceStored)
+            ->pluck('created_at')
+            ->countBy(fn ($date) => $date->timezone($zone)->toDateString());
+
         return view('dashboard.admin.site', [
+            'trends' => [
+                'Yeni kayıt' => $series($signups),
+                'Görüntülenme' => $series($hits('=')),
+                'Tıklama' => $series($hits('!=')),
+            ],
+            // Label, value and, where the user list can show the same accounts, its filter.
             'totals' => [
-                'Kullanıcı' => User::where('role', 'user')->count(),
-                'Yeni (30 gün)' => User::where('role', 'user')->where('created_at', '>=', $since)->count(),
-                'Görüntülenme (30 gün)' => (int) $recent()->where('link_id', '')->sum('hits'),
-                'Tıklama (30 gün)' => (int) $recent()->where('link_id', '!=', '')->sum('hits'),
-                'Kapalı hesap' => User::where('status', '!=', 'active')->count(),
-                'Admin' => User::where('role', 'admin')->count(),
+                ['Kullanıcı', User::where('role', 'user')->count(), ['role' => 'user']],
+                ['Yeni (30 gün)', User::where('role', 'user')->where('created_at', '>=', $sinceStored)->count(), ['role' => 'user', 'recent' => 1]],
+                ['Görüntülenme (30 gün)', (int) $recent()->where('link_id', '')->sum('hits'), null],
+                ['Tıklama (30 gün)', (int) $recent()->where('link_id', '!=', '')->sum('hits'), null],
+                ['Kapalı hesap', User::where('status', '!=', 'active')->count(), ['status' => 'closed']],
+                ['Admin', User::where('role', 'admin')->count(), ['role' => 'admin']],
             ],
             'top' => $recent()
                 ->where('link_id', '')
@@ -40,8 +67,11 @@ class SiteController extends Controller
 
     public function clearCache(Request $request): RedirectResponse
     {
+        // A site that runs from cached config and routes gets them built again.
+        $rebuild = app()->configurationIsCached() || app()->routesAreCached();
+
         // Clears the application, config, route, view and event caches.
-        if (Artisan::call('optimize:clear') !== 0) {
+        if (Artisan::call('optimize:clear') !== 0 || ($rebuild && Artisan::call('optimize') !== 0)) {
             return back()->withErrors(['cache' => 'Önbellek temizlenemedi.']);
         }
 
@@ -52,6 +82,11 @@ class SiteController extends Controller
 
     public function logs(): View
     {
-        return view('dashboard.admin.logs', ['logs' => AdminLog::latest('id')->paginate(30)]);
+        $logs = AdminLog::latest('id')->paginate(30);
+
+        // Current usernames of the accounts that still exist.
+        $targets = User::whereKey($logs->pluck('target_id')->filter())->pluck('username', 'id');
+
+        return view('dashboard.admin.logs', compact('logs', 'targets'));
     }
 }

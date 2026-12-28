@@ -8,9 +8,7 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/css/app.css',
-                'resources/sass/app.scss',
                 'resources/js/app.js',
-                'resources/js/bootstrap-ui.js',
                 'resources/js/panel/panel.js',
                 'resources/js/panel/biolink.js',
                 'resources/js/panel/profile.js',
@@ -25,15 +23,6 @@ export default defineConfig({
         }),
         tailwindcss(),
     ],
-    css: {
-        preprocessorOptions: {
-            // Bootstrap 5.3 still uses Sass features that Sass has deprecated.
-            scss: {
-                quietDeps: true,
-                silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'if-function'],
-            },
-        },
-    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

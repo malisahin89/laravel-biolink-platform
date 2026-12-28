@@ -6,7 +6,7 @@
     $socials = collect(\App\Models\User::SOCIALS)->filter(fn (array $social, string $column) => filled($user->{$column}));
 @endphp
 
-<x-layouts.public :title="$fullName . ' (@' . $user->username . ')'" :description="$user->bio">
+<x-layouts.public :title="$fullName . ' (@' . $user->username . ')'" :description="$user->bio" :image="$photo">
     <main class="mx-auto flex min-h-svh max-w-xl flex-col px-5 py-10 sm:py-16">
         <header class="text-center">
             <button type="button" data-dialog-open aria-label="Fotoğrafı büyüt" class="rounded-full">

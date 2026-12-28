@@ -3,12 +3,25 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\MailLimit;
 use Illuminate\Foundation\Auth\SendsPasswordResetEmails;
 use Illuminate\Http\Request;
 
 class ForgotPasswordController extends Controller
 {
-    use SendsPasswordResetEmails;
+    use SendsPasswordResetEmails {
+        sendResetLinkEmail as private sendLink;
+    }
+
+    public function sendResetLinkEmail(Request $request)
+    {
+        $this->validateEmail($request);
+
+        // Over the limit the answer stays the same, and nothing is sent.
+        return MailLimit::allow('reset', $request->string('email'))
+            ? $this->sendLink($request)
+            : $this->sendResetLinkResponse($request, null);
+    }
 
     protected function validateEmail(Request $request)
     {

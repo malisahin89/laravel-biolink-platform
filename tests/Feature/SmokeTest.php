@@ -7,11 +7,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\RegistersAccounts;
 use Tests\TestCase;
 
 class SmokeTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, RegistersAccounts;
 
     protected function setUp(): void
     {
@@ -65,14 +66,7 @@ class SmokeTest extends TestCase
 
     public function test_user_can_register_log_out_and_log_in(): void
     {
-        $this->post('/register', [
-            'name' => 'Ada',
-            'surname' => 'Lovelace',
-            'email' => 'ada@example.com',
-            'password' => 'secret-password',
-            'password_confirmation' => 'secret-password',
-            'terms' => '1',
-        ])->assertRedirect('/admin');
+        $this->register()->assertRedirect('/admin');
 
         $this->assertDatabaseHas('users', ['username' => 'adalovelace']);
 
@@ -169,12 +163,12 @@ class SmokeTest extends TestCase
         $this->assertSame([], $user->fresh()->links);
     }
 
-    public function test_tag_only_name_is_rejected_and_empty_phone_mask_is_ignored(): void
+    public function test_blank_name_is_rejected_and_a_bare_country_code_is_ignored(): void
     {
         $user = $this->user();
         $data = [...$user->only('surname', 'username', 'email'), 'phone' => '+90 (   )'];
 
-        $this->actingAs($user)->put('/admin/profile/update', [...$data, 'name' => '<b></b>'])
+        $this->actingAs($user)->put('/admin/profile/update', [...$data, 'name' => '   '])
             ->assertSessionHasErrors('name');
 
         $this->put('/admin/profile/update', [...$data, 'name' => 'Ada'])->assertSessionHasNoErrors();

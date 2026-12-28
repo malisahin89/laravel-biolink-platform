@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Times are stored in UTC; days and dates are shown in this zone.
+    'display_timezone' => 'Europe/Istanbul',
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
@@ -78,7 +81,7 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => 'tr', // the interface is Turkish only
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

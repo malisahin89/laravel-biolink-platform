@@ -1,12 +1,12 @@
 import {
-    ArrowDown, ArrowRight, ArrowUp, Camera, ChartColumn, Check, Copy, Download, ExternalLink, Globe, GripVertical, History,
+    ArrowDown, ArrowRight, ArrowUp, Camera, ChartColumn, Check, Copy, Download, ExternalLink, FileText, Globe, GripVertical, History,
     LayoutGrid, Link, LogOut, Moon, Plus, Shield, Sun, Trash2, UserRound, Users, createIcons,
 } from 'lucide';
 import * as brandIcons from '../brand-icons';
 import { bindCopyButtons } from '../clipboard';
 
 export const icons = {
-    ArrowDown, ArrowRight, ArrowUp, Camera, ChartColumn, Check, Copy, Download, ExternalLink, Globe, GripVertical, History,
+    ArrowDown, ArrowRight, ArrowUp, Camera, ChartColumn, Check, Copy, Download, ExternalLink, FileText, Globe, GripVertical, History,
     LayoutGrid, Link, LogOut, Moon, Plus, Shield, Sun, Trash2, UserRound, Users, ...brandIcons,
 };
 

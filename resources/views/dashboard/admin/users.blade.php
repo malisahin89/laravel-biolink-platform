@@ -1,6 +1,21 @@
 <x-layouts.panel title="Kullanıcılar" :intro="$users->total() . ' hesap'">
-    <form method="GET" action="{{ route('admin.users.index') }}" role="search" class="flex gap-2">
+    <form method="GET" action="{{ route('admin.users.index') }}" role="search" class="flex flex-wrap gap-2">
         <input type="search" name="q" value="{{ $search }}" aria-label="Kullanıcı ara" placeholder="Ad, kullanıcı adı veya e-posta" class="field">
+        <select name="status" aria-label="Durum" class="field !w-auto">
+            <option value="">Tüm durumlar</option>
+            @foreach (\App\Models\User::STATUS_LABELS + ['closed' => 'Kapalı (pasif + engelli)'] as $value => $label)
+                <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <select name="role" aria-label="Rol" class="field !w-auto">
+            <option value="">Tüm roller</option>
+            @foreach (\App\Models\User::ROLE_LABELS as $value => $label)
+                <option value="{{ $value }}" @selected($role === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <label class="flex items-center gap-2 px-1 text-sm font-semibold">
+            <input type="checkbox" name="recent" value="1" @checked($recent)> Son 30 gün
+        </label>
         <button type="submit" class="btn btn-outline">Ara</button>
     </form>
 

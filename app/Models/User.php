@@ -2,15 +2,19 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\ConfirmNewEmail;
+use App\Support\MailLimit;
+use App\Support\ReleasedUsernames;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 #[Fillable([
     'name', 'surname', 'username', 'email', 'password', 'profile_image', 'phone', 'bio',
@@ -41,10 +45,36 @@ class User extends Authenticatable
     public const ROLE_LABELS = ['user' => 'Kullanıcı', 'admin' => 'Admin'];
 
     protected $attributes = [
-        'show_email' => true,
+        'show_email' => false,
         'status' => 'active',
         'role' => 'user',
     ];
+
+    protected static function booted(): void
+    {
+        static::updated(function (User $user) {
+            $previous = $user->getOriginal('username');
+
+            if ($user->wasChanged('username') && Str::lower($previous) !== Str::lower($user->username)) {
+                ReleasedUsernames::hold($previous, $user->id);
+            }
+        });
+
+        static::deleted(fn (User $user) => ReleasedUsernames::hold($user->username, null));
+    }
+
+    /** The address is replaced only after its owner confirms it. False when it has had too much mail. */
+    public function requestEmailChange(string $email): bool
+    {
+        if (! MailLimit::allow('email-change', $email)) {
+            return false;
+        }
+
+        $this->forceFill(['pending_email' => $email])->save();
+        Notification::route('mail', $email)->notify(new ConfirmNewEmail($this->id, $email));
+
+        return true;
+    }
 
     // "id" yerine "username" ile kullanıcıyı bulma
     public function getRouteKeyName()

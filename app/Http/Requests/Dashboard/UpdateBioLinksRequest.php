@@ -21,8 +21,8 @@ class UpdateBioLinksRequest extends FormRequest
         $this->merge(['links' => collect($links)
             ->map(fn ($link) => [
                 'id' => (string) data_get($link, 'id'),
-                'title' => trim(strip_tags((string) data_get($link, 'title'))),
-                'url' => trim(strip_tags((string) data_get($link, 'url'))),
+                'title' => trim((string) data_get($link, 'title')),
+                'url' => trim((string) data_get($link, 'url')),
                 'active' => filter_var(data_get($link, 'active', true), FILTER_VALIDATE_BOOLEAN),
             ])
             ->reject(fn (array $link) => $link['title'] === '' && $link['url'] === '')

@@ -6,11 +6,12 @@ use App\Models\User;
 use App\Support\ReservedUsernames;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use Tests\RegistersAccounts;
 use Tests\TestCase;
 
 class UsernameTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, RegistersAccounts;
 
     protected function setUp(): void
     {
@@ -43,14 +44,8 @@ class UsernameTest extends TestCase
     public function test_registration_avoids_reserved_and_too_short_names(): void
     {
         foreach ([['Log', 'In', 'login-1'], ['A', 'B', 'ab-1']] as [$name, $surname, $username]) {
-            $this->post('/register', [
-                'name' => $name,
-                'surname' => $surname,
-                'email' => strtolower($name).'@example.com',
-                'password' => 'secret-password',
-                'password_confirmation' => 'secret-password',
-                'terms' => '1',
-            ])->assertRedirect('/admin');
+            $this->register(['name' => $name, 'surname' => $surname, 'email' => strtolower($name).'@example.com'])
+                ->assertRedirect('/admin');
 
             $this->assertDatabaseHas('users', ['username' => $username]);
             $this->post('/logout');

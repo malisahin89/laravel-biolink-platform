@@ -7,9 +7,10 @@
 @source '../views/errors';
 @source '../views/auth/login.blade.php';
 @source '../views/auth/register.blade.php';
+@source '../views/auth/register-code.blade.php';
 @source '../views/auth/passwords/email.blade.php';
 @source '../views/auth/passwords/reset.blade.php';
-@source '../views/welcome.blade.php';
+@source '../views/legal';
 @source '../views/dashboard';
 @source '../js/app.js';
 @source '../js/panel';

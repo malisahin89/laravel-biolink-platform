@@ -20,7 +20,7 @@ class ProfileStats
         }
 
         DB::table('profile_stats')->upsert(
-            [['user_id' => $user->id, 'link_id' => $linkId, 'date' => today()->toDateString(), 'hits' => 1]],
+            [['user_id' => $user->id, 'link_id' => $linkId, 'date' => today(config('app.display_timezone'))->toDateString(), 'hits' => 1]],
             ['user_id', 'link_id', 'date'],
             ['hits' => DB::raw('hits + 1')],
         );
@@ -33,7 +33,7 @@ class ProfileStats
     {
         $rows = DB::table('profile_stats')
             ->where('user_id', $user->id)
-            ->where('date', '>=', today()->subDays($period - 1)->toDateString())
+            ->where('date', '>=', today(config('app.display_timezone'))->subDays($period - 1)->toDateString())
             ->get(['link_id', 'date', 'hits']);
 
         [$views, $clicks] = $rows->partition(fn (object $row) => $row->link_id === '');

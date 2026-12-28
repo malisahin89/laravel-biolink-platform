@@ -12,16 +12,12 @@
     "devDependencies": {
         "@fontsource-variable/bricolage-grotesque": "^6.0.1",
         "@fontsource-variable/instrument-sans": "^6.0.0",
-        "@popperjs/core": "^2.11.8",
         "@tailwindcss/vite": "^4.3.5",
-        "bootstrap": "^5.3.9",
         "concurrently": "^10.1.0",
         "fontaine": "^1.1.1",
-        "inputmask": "^5.0.10",
         "laravel-vite-plugin": "^3.2.2",
         "lucide": "^1.96.0",
         "qrcode": "^1.5.4",
-        "sass": "^1.109.0",
         "sortablejs": "^1.15.7",
         "tailwindcss": "^4.3.5",
         "vite": "^8.4.6"

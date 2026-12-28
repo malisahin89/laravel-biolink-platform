@@ -57,14 +57,4 @@ class LoginController extends Controller implements HasMiddleware
             ]);
         }
     }
-
-    /**
-     * The public pages are in Turkish, while the application locale stays English.
-     */
-    protected function sendFailedLoginResponse(Request $request)
-    {
-        throw ValidationException::withMessages([
-            $this->username() => ['E-posta veya şifre hatalı.'],
-        ]);
-    }
 }

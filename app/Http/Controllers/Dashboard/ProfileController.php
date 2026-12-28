@@ -5,10 +5,9 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\UpdateProfilePhotoRequest;
 use App\Http\Requests\Dashboard\UpdateProfileRequest;
-use App\Notifications\ConfirmNewEmail;
+use App\Support\MailLimit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -30,19 +29,15 @@ class ProfileController extends Controller
         // A form without the checkbox leaves show_email out, which keeps the stored value.
         $user->update($request->safe()->except('email', 'current_password'));
 
-        $message = 'Profil güncellendi.';
+        $redirect = redirect()->route('dashboard.profile.edit');
 
-        if ($request->changesEmail()) {
-            // The address is replaced only after its owner confirms it.
-            $email = $request->validated('email');
-            $user->forceFill(['pending_email' => $email])->save();
-
-            Notification::route('mail', $email)->notify(new ConfirmNewEmail($user->id, $email));
-
-            $message = 'Profil güncellendi. Yeni e-posta adresine onay linki gönderdik.';
+        if (! $request->changesEmail()) {
+            return $redirect->with('success', 'Profil güncellendi.');
         }
 
-        return redirect()->route('dashboard.profile.edit')->with('success', $message);
+        return $user->requestEmailChange($request->validated('email'))
+            ? $redirect->with('success', 'Profil güncellendi. Yeni e-posta adresine onay linki gönderdik.')
+            : $redirect->withErrors(['email' => MailLimit::MESSAGE]);
     }
 
     public function destroyPhoto(Request $request): RedirectResponse
@@ -62,6 +57,13 @@ class ProfileController extends Controller
         $user = $request->user();
         $previous = $user->profile_image;
         $filename = 'profile_'.Str::ulid().'.webp';
+
+        // GD holds 4 bytes a pixel: the largest accepted photo does not fit in PHP's default 128 MB.
+        $limit = ini_parse_quantity((string) ini_get('memory_limit'));
+
+        if ($limit > 0 && $limit < 512 * 1024 * 1024) {
+            ini_set('memory_limit', '512M');
+        }
 
         $encoded = ImageManager::usingDriver(Driver::class)
             ->decodePath($request->file('profile_photo')->getPathname())

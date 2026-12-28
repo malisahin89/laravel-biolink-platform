@@ -9,7 +9,16 @@ use Illuminate\Validation\ValidationException;
 
 class ResetPasswordController extends Controller
 {
-    use ResetsPasswords;
+    use ResetsPasswords {
+        resetPassword as private storePassword;
+    }
+
+    /** A change of address that was waiting may have been asked for by someone else. */
+    protected function resetPassword($user, $password)
+    {
+        $user->forceFill(['pending_email' => null]);
+        $this->storePassword($user, $password);
+    }
 
     /**
      * Where to redirect users after resetting their password.

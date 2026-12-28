@@ -7,6 +7,7 @@
         ? [
             ['admin.site', 'Site', 'globe'],
             ['admin.users.*', 'Kullanıcılar', 'users', 'admin.users.index'],
+            ['admin.legal.*', 'Metinler', 'file-text', 'admin.legal.index'],
             ['admin.logs', 'İşlem kaydı', 'history'],
         ]
         : [
@@ -26,7 +27,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ $title }} — Panel</title>
-    <link rel="icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     {{-- Runs before the first paint so that the dark theme does not flash. --}}
     <script>
         const theme = localStorage.getItem('theme');

@@ -43,20 +43,19 @@
                 </div>
             </div>
 
-            {{-- Illustration of a profile page; the person is made up. --}}
             <figure class="mx-auto w-full max-w-sm">
-                <div aria-hidden="true" class="rotate-2 rounded-[2rem] border border-ink bg-white p-6 shadow-[10px_10px_0_var(--color-ink)]">
+                <a href="{{ url('/malisahin') }}" class="block rotate-2 rounded-[2rem] border border-ink bg-white p-6 shadow-[10px_10px_0_var(--color-ink)]">
                     <div class="flex items-center gap-4">
-                        <span class="grid size-16 shrink-0 place-items-center rounded-full bg-signal font-display text-2xl font-bold">DY</span>
-                        <div>
-                            <p class="font-display text-2xl font-bold tracking-tight">Deniz Yılmaz</p>
-                            <p class="text-sm text-muted">@denizyilmaz</p>
+                        <span class="grid size-16 shrink-0 place-items-center rounded-full bg-signal font-display text-2xl font-bold">MŞ</span>
+                        <div class="min-w-0">
+                            <p class="font-display text-2xl font-bold tracking-tight">Muhammet Ali Şahin</p>
+                            <p class="text-sm text-muted">@malisahin</p>
                         </div>
                     </div>
-                    <p class="mt-4 text-sm leading-relaxed text-muted">İllüstratör. Yeni işler, atölye tarihleri ve dükkân aşağıda.</p>
+                    <p class="mt-4 text-sm leading-relaxed text-muted">Software Dev. | PHP | .NET | RPA | MIS</p>
 
                     <div class="mt-5 space-y-2.5">
-                        @foreach (['Portfolyo', 'Baskı dükkânı', 'Atölye kayıt formu'] as $label)
+                        @foreach (['Web', 'Codepen'] as $label)
                             <div @class(['flex items-center justify-between rounded-xl border border-ink px-4 py-3.5 text-sm font-semibold', 'bg-lime' => $loop->first])>
                                 {{ $label }}
                                 <i data-lucide="arrow-up-right" class="size-4"></i>
@@ -65,11 +64,11 @@
                     </div>
 
                     <div class="mt-5 flex justify-center gap-5">
-                        <i data-lucide="instagram" class="size-5"></i>
-                        <i data-lucide="youtube" class="size-5"></i>
-                        <i data-lucide="linkedin" class="size-5"></i>
+                        @foreach (['github', 'instagram', 'youtube', 'linkedin', 'twitter', 'facebook'] as $icon)
+                            <i data-lucide="{{ $icon }}" class="size-5"></i>
+                        @endforeach
                     </div>
-                </div>
+                </a>
                 <figcaption class="mt-7 text-center text-xs text-muted">Örnek sayfa</figcaption>
             </figure>
         </section>
@@ -102,7 +101,7 @@
                     'Profil' => 'Fotoğraf, ad soyad, kullanıcı adı ve kısa tanıtım.',
                     'Sosyal hesaplar' => 'GitHub, Facebook, X, LinkedIn, Instagram ve YouTube.',
                     'Kendi linklerin' => 'Başlığını senin verdiğin, sırasını senin belirlediğin bağlantılar.',
-                    'İletişim' => 'E-posta adresin (istersen gizleyebilirsin) ve eklersen telefon numaran.',
+                    'İletişim' => 'Açmak istersen e-posta adresin, eklersen telefon numaran.',
                 ] as $term => $detail)
                     <div class="border-t border-ink py-6">
                         <dt class="font-display text-xl font-bold">{{ $term }}</dt>
@@ -125,7 +124,9 @@
     <footer class="border-t border-line">
         <div class="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
             <p>© {{ now()->year }} MaliSahin89 · Ordu, Türkiye</p>
-            <p class="flex gap-6">
+            <p class="flex flex-wrap gap-6">
+                <a href="{{ route('terms') }}" class="underline-offset-4 hover:underline">Kullanım koşulları</a>
+                <a href="{{ route('privacy') }}" class="underline-offset-4 hover:underline">Gizlilik</a>
                 <a href="https://malisahin.com" class="underline-offset-4 hover:underline">malisahin.com</a>
                 <a href="https://github.com/malisahin89" class="underline-offset-4 hover:underline">GitHub</a>
             </p>

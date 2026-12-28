@@ -38,7 +38,7 @@ class ProfileEncodingTest extends TestCase
         $user->refresh();
         $this->assertSame("O'Brien", $user->surname);
         $this->assertSame("o'brien@example.com", $user->pending_email);
-        $this->assertSame('R&D alert(1)', $user->bio);
+        $this->assertSame('R&D <script>alert(1)</script>', $user->bio);
         $this->assertSame('Q&A', $user->links[0]['title']);
         $this->assertSame('https://example.com/?a=1&b=2', $user->links[0]['url']);
 
@@ -46,6 +46,7 @@ class ProfileEncodingTest extends TestCase
 
         $this->get('/ada')
             ->assertSee('Ada O&#039;Brien', false)
+            ->assertDontSee('<script>alert(1)', false)
             ->assertDontSee('&amp;amp;', false)
             ->assertDontSee('&amp;#039;', false);
     }

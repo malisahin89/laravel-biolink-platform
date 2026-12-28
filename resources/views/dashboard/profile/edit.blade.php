@@ -61,7 +61,7 @@
 
                 <div class="sm:col-span-2">
                     <x-panel.field name="username" label="Kullanıcı adı" :value="$user->username" autocomplete="username"
-                        autocapitalize="none" spellcheck="false" hint="Değiştirirsen sayfanın adresi de değişir; eski adres çalışmaz." />
+                        autocapitalize="none" spellcheck="false" :hint="'Değiştirirsen sayfanın adresi de değişir ve eski adres çalışmaz. Eski adın '.\App\Support\ReleasedUsernames::HOLD_DAYS.' gün başkasına verilmez.'" />
                 </div>
 
                 <div class="sm:col-span-2">
@@ -98,7 +98,7 @@
                 </div>
 
                 <x-panel.field name="phone" type="tel" label="Telefon" :value="$user->phone" autocomplete="tel"
-                    placeholder="+90 (555) 555 55 55" hint="Girersen sayfanda herkese görünür." />
+                    placeholder="+90 555 555 55 55" hint="Ülke koduyla yaz. Girersen sayfanda herkese görünür." />
             </div>
         </fieldset>
 

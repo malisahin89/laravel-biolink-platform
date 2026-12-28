@@ -1,4 +1,4 @@
-@props(['title', 'description' => null])
+@props(['title', 'description' => null, 'image' => null])
 
 <!DOCTYPE html>
 <html lang="tr">
@@ -9,8 +9,16 @@
     <title>{{ $title }}</title>
     @if ($description)
         <meta name="description" content="{{ $description }}">
+        <meta property="og:description" content="{{ $description }}">
     @endif
-    <link rel="icon" href="{{ asset('favicon.ico') }}">
+    <meta property="og:title" content="{{ $title }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    @if ($image)
+        <meta property="og:image" content="{{ $image }}">
+    @endif
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
