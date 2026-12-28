@@ -5,8 +5,8 @@
         @foreach ([
             'E-posta' => $account->email,
             'Telefon' => $account->phone ?: '—',
-            'Rol' => \App\Models\User::ROLE_LABELS[$account->role],
-            'Durum' => \App\Models\User::STATUS_LABELS[$account->status],
+            'Rol' => $account->role->label(),
+            'Durum' => $account->status->label(),
             'Kapatma sebebi' => $account->status_reason ?: '—',
             'Kayıt tarihi' => $account->created_at->timezone(config('app.display_timezone'))->format('d.m.Y'),
             'Link sayısı' => count($account->links ?? []),
@@ -105,8 +105,8 @@
             @method('PUT')
             <label class="text-sm font-semibold">Durum
                 <select name="status" class="field mt-1.5">
-                    @foreach (\App\Models\User::STATUS_LABELS as $value => $label)
-                        <option value="{{ $value }}" @selected($account->status === $value)>{{ $label }}</option>
+                    @foreach (\App\Enums\UserStatus::cases() as $status)
+                        <option value="{{ $status->value }}" @selected($account->status === $status)>{{ $status->label() }}</option>
                     @endforeach
                 </select>
             </label>
@@ -133,8 +133,8 @@
                 @method('PUT')
                 <label class="block text-sm font-semibold">Rol
                     <select name="role" class="field mt-1.5">
-                        @foreach (\App\Models\User::ROLES as $value)
-                            <option value="{{ $value }}" @selected($account->role === $value)>{{ \App\Models\User::ROLE_LABELS[$value] }}</option>
+                        @foreach (\App\Enums\UserRole::cases() as $role)
+                            <option value="{{ $role->value }}" @selected($account->role === $role)>{{ $role->label() }}</option>
                         @endforeach
                     </select>
                 </label>

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use App\Support\ReservedUsernames;
 use Illuminate\Console\Attributes\Description;
@@ -14,7 +15,7 @@ class CheckUsernames extends Command
 {
     public function handle(): int
     {
-        $broken = User::where('role', 'user')->lazyById()
+        $broken = User::where('role', UserRole::User)->lazyById()
             ->filter(fn (User $user) => ReservedUsernames::has($user->username)
                 || preg_match('/^'.ReservedUsernames::PATTERN.'$/', $user->username) !== 1)
             ->map(fn (User $user) => [$user->id, $user->username])

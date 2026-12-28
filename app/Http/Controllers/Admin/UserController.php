@@ -2,7 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ConfirmAdminPasswordRequest;
+use App\Http\Requests\Admin\RemoveContentRequest;
+use App\Http\Requests\Admin\UpdateUserRoleRequest;
+use App\Http\Requests\Admin\UpdateUserStatusRequest;
 use App\Models\AdminLog;
 use App\Models\User;
 use App\Support\ProfileStats;
@@ -11,27 +17,22 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    private const PASSWORD_MESSAGES = [
-        'admin_password.required' => 'Onaylamak için şifreni yaz.',
-        'admin_password.current_password' => 'Şifre yanlış.',
-    ];
-
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('q'));
 
         // "closed" covers every status but active.
-        $status = in_array($request->query('status'), [...User::STATUSES, 'closed'], true) ? $request->query('status') : '';
-        $role = in_array($request->query('role'), User::ROLES, true) ? $request->query('role') : '';
+        $status = (string) $request->query('status');
+        $status = $status === 'closed' || UserStatus::tryFrom($status) ? $status : '';
+        $role = UserRole::tryFrom((string) $request->query('role'))->value ?? '';
         $recent = $request->boolean('recent');
 
         $users = User::query()
-            ->when($status === 'closed', fn ($query) => $query->where('status', '!=', 'active'))
+            ->when($status === 'closed', fn ($query) => $query->where('status', '!=', UserStatus::Active))
             ->when($status !== '' && $status !== 'closed', fn ($query) => $query->where('status', $status))
             ->when($role !== '', fn ($query) => $query->where('role', $role))
             ->when($recent, fn ($query) => $query->where('created_at', '>=', today(config('app.display_timezone'))->subDays(29)->utc()))
@@ -58,38 +59,32 @@ class UserController extends Controller
     {
         return view('dashboard.admin.user', [
             'account' => $user,
-            'manageable' => $request->user()->canManage($user),
+            'manageable' => $request->user()->can('manage', $user),
             'stats' => $stats->summary($user),
             'history' => AdminLog::where('target_id', $user->id)->latest('id')->limit(10)->get(),
         ]);
     }
 
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(UpdateUserStatusRequest $request, User $user): RedirectResponse
     {
-        abort_unless($request->user()->canManage($user), 403);
-
-        $data = $request->validate([
-            'status' => ['required', Rule::in(User::STATUSES)],
-            'status_reason' => ['nullable', 'string', 'max:200'],
-        ], ['status_reason.max' => 'En fazla :max karakter yazabilirsin.']);
+        $data = $request->validated();
+        $status = UserStatus::from($data['status']);
 
         // An active account has nothing to explain.
-        $reason = $data['status'] === 'active' ? null : ($data['status_reason'] ?? null);
+        $reason = $status === UserStatus::Active ? null : ($data['status_reason'] ?? null);
 
-        if ($user->status !== $data['status'] || $user->status_reason !== $reason) {
-            AdminLog::record($request->user(), $user, "Durum: {$user->status} → {$data['status']}".($reason ? " ({$reason})" : ''));
-            $user->forceFill(['status' => $data['status'], 'status_reason' => $reason])->save();
+        if ($user->status !== $status || $user->status_reason !== $reason) {
+            AdminLog::record($request->user(), $user, "Durum: {$user->status->value} → {$status->value}".($reason ? " ({$reason})" : ''));
+            $user->forceFill(['status' => $status, 'status_reason' => $reason])->save();
         }
 
         return back()->with('success', $user->username.' güncellendi.');
     }
 
     /** Removes one piece of public content and leaves the account open. */
-    public function removeContent(Request $request, User $user): RedirectResponse
+    public function removeContent(RemoveContentRequest $request, User $user): RedirectResponse
     {
-        abort_unless($request->user()->canManage($user), 403);
-
-        $item = (string) $request->validate(['item' => ['required', 'string', 'max:40']])['item'];
+        $item = (string) $request->validated('item');
         [$type, $key] = array_pad(explode(':', $item, 2), 2, null);
 
         if ($type === 'photo' && $user->profile_image) {
@@ -118,8 +113,6 @@ class UserController extends Controller
     /** The owner chooses the new password; the admin never sees or sets it. */
     public function sendPasswordReset(Request $request, User $user): RedirectResponse
     {
-        abort_unless($request->user()->canManage($user), 403);
-
         if (Password::sendResetLink(['email' => $user->email]) !== Password::RESET_LINK_SENT) {
             return back()->withErrors(['reset' => 'Bağlantı gönderilemedi. Biraz sonra tekrar dene.']);
         }
@@ -129,29 +122,20 @@ class UserController extends Controller
         return back()->with('success', 'Şifre sıfırlama bağlantısı gönderildi.');
     }
 
-    public function updateRole(Request $request, User $user): RedirectResponse
+    public function updateRole(UpdateUserRoleRequest $request, User $user): RedirectResponse
     {
-        abort_unless($request->user()->canManage($user), 403);
+        $role = UserRole::from($request->validated('role'));
 
-        $data = $request->validate([
-            'role' => ['required', Rule::in(User::ROLES)],
-            'admin_password' => ['required', 'current_password'],
-        ], self::PASSWORD_MESSAGES);
-
-        if ($user->role !== $data['role']) {
-            AdminLog::record($request->user(), $user, "Rol: {$user->role} → {$data['role']}");
-            $user->forceFill(['role' => $data['role']])->save();
+        if ($user->role !== $role) {
+            AdminLog::record($request->user(), $user, "Rol: {$user->role->value} → {$role->value}");
+            $user->forceFill(['role' => $role])->save();
         }
 
         return back()->with('success', $user->username.' rolü güncellendi.');
     }
 
-    public function destroy(Request $request, User $user): RedirectResponse
+    public function destroy(ConfirmAdminPasswordRequest $request, User $user): RedirectResponse
     {
-        abort_unless($request->user()->canManage($user), 403);
-
-        $request->validate(['admin_password' => ['required', 'current_password']], self::PASSWORD_MESSAGES);
-
         AdminLog::record($request->user(), $user, 'Hesap silindi');
         $user->deleteAccount();
 

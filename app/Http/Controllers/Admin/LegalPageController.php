@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateLegalPageRequest;
 use App\Models\AdminLog;
 use App\Support\LegalPages;
 use Illuminate\Http\RedirectResponse;
@@ -26,12 +27,9 @@ class LegalPageController extends Controller
         ]);
     }
 
-    public function update(Request $request, string $page): RedirectResponse
+    public function update(UpdateLegalPageRequest $request, string $page): RedirectResponse
     {
-        // A browser sends a line break as two characters.
-        $request->merge(['body' => str_replace("\r\n", "\n", (string) $request->input('body'))]);
-
-        $body = $request->validate(['body' => ['required', 'string', 'max:50000']], [], ['body' => 'Metin'])['body'];
+        $body = $request->validated('body');
 
         // Saving the text as it is would only move its date.
         if (trim($body) !== trim(LegalPages::body($page))) {

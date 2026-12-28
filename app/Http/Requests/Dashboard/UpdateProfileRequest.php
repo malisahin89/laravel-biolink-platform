@@ -55,7 +55,8 @@ class UpdateProfileRequest extends FormRequest
                         $fail('Bu kullanıcı adı yakın zamanda bırakıldı, henüz alınamaz.');
                     }
                 }],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($this->user()->id)],
+            // No "unique" rule: it would tell anyone signed in who has an account.
+            'email' => ['required', 'string', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'regex:/^\+\d{10,15}$/'],
             'bio' => ['nullable', 'string', 'max:1000'],
             'show_email' => ['sometimes', 'boolean'],
@@ -91,7 +92,6 @@ class UpdateProfileRequest extends FormRequest
             'current_password.current_password' => 'Mevcut şifre yanlış.',
             'max' => ':attribute en fazla :max karakter olabilir.',
             'email.email' => 'Geçerli bir e-posta adresi girin.',
-            'email.unique' => 'Bu e-posta adresi zaten kayıtlı.',
             'username.unique' => 'Bu kullanıcı adı zaten kullanılıyor.',
             'username.regex' => 'Kullanıcı adı en az 3 karakter olmalı; harf veya rakamla başlamalı ve yalnızca harf, rakam, nokta, tire, alt çizgi içerebilir.',
             'phone.regex' => 'Telefon numarasını ülke koduyla yaz, örneğin +90 555 555 55 55.',

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Requests\Auth\VerifyCodeRequest;
 use App\Models\User;
 use App\Notifications\AccountExists;
 use App\Notifications\RegistrationCode;
@@ -10,6 +12,7 @@ use App\Support\MailLimit;
 use App\Support\ReleasedUsernames;
 use App\Support\ReservedUsernames;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -17,7 +20,6 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -53,9 +55,9 @@ class RegisterController extends Controller implements HasMiddleware
         return view('auth.register');
     }
 
-    public function register(Request $request): RedirectResponse
+    public function register(RegisterRequest $request): RedirectResponse
     {
-        $data = $this->validator($request->all())->validate();
+        $data = $request->validated();
 
         $this->sendCode($request, [
             ...Arr::only($data, ['name', 'surname', 'email']),
@@ -85,9 +87,9 @@ class RegisterController extends Controller implements HasMiddleware
         return redirect()->route('register.code')->with('resent', true);
     }
 
-    public function verify(Request $request): RedirectResponse
+    public function verify(VerifyCodeRequest $request): RedirectResponse
     {
-        $code = $request->validate(['code' => ['required', 'string']], ['code.required' => 'Bu alan zorunludur.'])['code'];
+        $code = $request->validated('code');
 
         if (! $pending = $request->session()->get(self::SESSION_KEY)) {
             return redirect()->route('register');
@@ -105,12 +107,22 @@ class RegisterController extends Controller implements HasMiddleware
 
         $request->session()->forget(self::SESSION_KEY);
 
-        // Someone else may have taken the address while the code was waiting.
-        if (User::where('email', $pending['email'])->exists()) {
-            return redirect()->route('register')->withErrors(['email' => 'Bu e-posta adresi zaten kayıtlı.']);
-        }
+        // Another registration can take the address or the username at any moment, also
+        // between the check and the insert. The insert then fails and both are looked at again.
+        for ($attempt = 1; ; $attempt++) {
+            if (User::where('email', $pending['email'])->exists()) {
+                return redirect()->route('register')->withErrors(['email' => 'Bu e-posta adresi zaten kayıtlı.']);
+            }
 
-        $user = $this->create($pending);
+            try {
+                $user = $this->create($pending);
+                break;
+            } catch (UniqueConstraintViolationException $exception) {
+                if ($attempt === self::MAX_ATTEMPTS) {
+                    throw $exception;
+                }
+            }
+        }
 
         event(new Registered($user));
         Auth::login($user);
@@ -139,29 +151,6 @@ class RegisterController extends Controller implements HasMiddleware
         Notification::route('mail', $pending['email'])->notify($taken ? new AccountExists : new RegistrationCode($code));
     }
 
-    /**
-     * Get a validator for an incoming registration request.
-     *
-     * @return \Illuminate\Contracts\Validation\Validator
-     */
-    protected function validator(array $data)
-    {
-        return Validator::make($data, [
-            'name' => ['required', 'string', 'max:255'],
-            'surname' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'terms' => ['accepted'],
-        ], [
-            'required' => 'Bu alan zorunludur.',
-            'email.email' => 'Geçerli bir e-posta adresi yaz.',
-            'password.min' => 'Şifre en az 8 karakter olmalı.',
-            'password.confirmed' => 'Şifreler eşleşmiyor.',
-            'max' => 'En fazla :max karakter yazabilirsin.',
-            'terms.accepted' => 'Devam etmek için koşulları kabul etmelisin.',
-        ]);
-    }
-
     /** Creates the account of an address that has just been verified. */
     private function create(array $data): User
     {
@@ -187,7 +176,14 @@ class RegisterController extends Controller implements HasMiddleware
         $username = $baseUsername;
         $counter = 1;
 
-        while (strlen($username) < 3 || ReservedUsernames::has($username) || ReleasedUsernames::isHeld($username) || User::where('username', $username)->exists()) {
+        // The base is a slug, so it holds no LIKE wildcard.
+        $taken = User::where('username', 'like', $baseUsername.'%')->pluck('username')
+            ->merge(ReleasedUsernames::heldStartingWith($baseUsername))
+            ->merge(ReservedUsernames::all())
+            ->map(fn (string $name) => Str::lower($name))
+            ->flip();
+
+        while (strlen($username) < 3 || $taken->has(Str::lower($username))) {
             $username = $baseUsername.'-'.$counter;
             $counter++;
         }

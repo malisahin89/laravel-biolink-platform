@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -22,6 +23,15 @@ class ReleasedUsernames
             ['username' => Str::lower($username)],
             ['user_id' => $ownerId, 'released_at' => now()],
         );
+    }
+
+    /** @return Collection<int, string> */
+    public static function heldStartingWith(string $prefix): Collection
+    {
+        return DB::table('released_usernames')
+            ->where('username', 'like', Str::lower($prefix).'%')
+            ->where('released_at', '>', now()->subDays(self::HOLD_DAYS))
+            ->pluck('username');
     }
 
     public static function isHeld(string $username, ?int $userId = null): bool

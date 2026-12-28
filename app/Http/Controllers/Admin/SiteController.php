@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AdminLog;
 use App\Models\User;
@@ -34,7 +36,7 @@ class SiteController extends Controller
             ->selectRaw('date, sum(hits) as total')
             ->get()
             ->mapWithKeys(fn (object $row) => [substr($row->date, 0, 10) => $row->total]);
-        $signups = User::where('role', 'user')
+        $signups = User::where('role', UserRole::User)
             ->where('created_at', '>=', $sinceStored)
             ->pluck('created_at')
             ->countBy(fn ($date) => $date->timezone($zone)->toDateString());
@@ -47,12 +49,12 @@ class SiteController extends Controller
             ],
             // Label, value and, where the user list can show the same accounts, its filter.
             'totals' => [
-                ['Kullanıcı', User::where('role', 'user')->count(), ['role' => 'user']],
-                ['Yeni (30 gün)', User::where('role', 'user')->where('created_at', '>=', $sinceStored)->count(), ['role' => 'user', 'recent' => 1]],
+                ['Kullanıcı', User::where('role', UserRole::User)->count(), ['role' => 'user']],
+                ['Yeni (30 gün)', User::where('role', UserRole::User)->where('created_at', '>=', $sinceStored)->count(), ['role' => 'user', 'recent' => 1]],
                 ['Görüntülenme (30 gün)', (int) $recent()->where('link_id', '')->sum('hits'), null],
                 ['Tıklama (30 gün)', (int) $recent()->where('link_id', '!=', '')->sum('hits'), null],
-                ['Kapalı hesap', User::where('status', '!=', 'active')->count(), ['status' => 'closed']],
-                ['Admin', User::where('role', 'admin')->count(), ['role' => 'admin']],
+                ['Kapalı hesap', User::where('status', '!=', UserStatus::Active)->count(), ['status' => 'closed']],
+                ['Admin', User::where('role', UserRole::Admin)->count(), ['role' => 'admin']],
             ],
             'top' => $recent()
                 ->where('link_id', '')

@@ -4,14 +4,13 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\DeleteAccountRequest;
+use App\Http\Requests\Dashboard\UpdateEmailRequest;
 use App\Http\Requests\Dashboard\UpdatePasswordRequest;
 use App\Support\MailLimit;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class SecurityController extends Controller
@@ -39,14 +38,9 @@ class SecurityController extends Controller
     }
 
     /** Members change their address on the profile screen, which administrators do not have. */
-    public function updateEmail(Request $request): RedirectResponse
+    public function updateEmail(UpdateEmailRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($request->user()->id)],
-            'email_password' => ['required', 'current_password'],
-        ]);
-
-        return $request->user()->requestEmailChange($data['email'])
+        return $request->user()->requestEmailChange($request->validated('email'))
             ? back()->with('success', 'Yeni e-posta adresine onay linki gönderdik.')
             : back()->withErrors(['email' => MailLimit::MESSAGE]);
     }

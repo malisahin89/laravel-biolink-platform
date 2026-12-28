@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\User;
 use App\Notifications\ConfirmNewEmail;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\ResetPasswordLink as ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Artisan;
@@ -217,11 +219,11 @@ class AccountTest extends TestCase
 
         $this->actingAs($admin->fresh())->get('/admin/users?q='.$member->username)->assertOk()->assertSee($member->email);
         $this->put($url, ['status' => 'banned'])->assertSessionHas('success');
-        $this->assertSame('banned', $member->fresh()->status);
+        $this->assertSame(UserStatus::Banned, $member->fresh()->status);
 
         $this->put($url.'/role', ['role' => 'admin', 'admin_password' => 'wrong'])->assertSessionHasErrors('admin_password');
         $this->put($url.'/role', ['role' => 'admin', 'admin_password' => 'password'])->assertSessionHas('success');
-        $this->assertSame('admin', $member->fresh()->role);
+        $this->assertSame(UserRole::Admin, $member->fresh()->role);
 
         // Nobody can act on their own account from here.
         $this->put('/admin/users/'.$admin->username, ['status' => 'banned'])->assertForbidden();

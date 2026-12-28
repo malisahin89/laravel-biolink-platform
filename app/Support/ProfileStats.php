@@ -4,7 +4,6 @@ namespace App\Support;
 
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +26,7 @@ class ProfileStats
     }
 
     /**
-     * @return array{views: int, clicks: int, links: Collection<string, int>, days: Collection<int, array{date: CarbonInterface, views: int, clicks: int}>}
+     * @return array{views: int, clicks: int, links: Collection<array-key, int>, days: Collection<int, array{date: CarbonImmutable, views: int, clicks: int}>}
      */
     public function summary(User $user, int $period = 30): array
     {

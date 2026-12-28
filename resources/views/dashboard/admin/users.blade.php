@@ -3,14 +3,14 @@
         <input type="search" name="q" value="{{ $search }}" aria-label="Kullanıcı ara" placeholder="Ad, kullanıcı adı veya e-posta" class="field">
         <select name="status" aria-label="Durum" class="field !w-auto">
             <option value="">Tüm durumlar</option>
-            @foreach (\App\Models\User::STATUS_LABELS + ['closed' => 'Kapalı (pasif + engelli)'] as $value => $label)
+            @foreach (collect(\App\Enums\UserStatus::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()])->put('closed', 'Kapalı (pasif + engelli)') as $value => $label)
                 <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
             @endforeach
         </select>
         <select name="role" aria-label="Rol" class="field !w-auto">
             <option value="">Tüm roller</option>
-            @foreach (\App\Models\User::ROLE_LABELS as $value => $label)
-                <option value="{{ $value }}" @selected($role === $value)>{{ $label }}</option>
+            @foreach (\App\Enums\UserRole::cases() as $case)
+                <option value="{{ $case->value }}" @selected($role === $case->value)>{{ $case->label() }}</option>
             @endforeach
         </select>
         <label class="flex items-center gap-2 px-1 text-sm font-semibold">
@@ -27,7 +27,7 @@
                         <span class="block truncate font-semibold">{{ trim($account->name . ' ' . $account->surname) ?: $account->username }}</span>
                         <span class="block truncate text-sm text-muted">{{ '@' . $account->username }} · {{ $account->email }}</span>
                     </span>
-                    <span class="text-sm text-muted">{{ \App\Models\User::ROLE_LABELS[$account->role] }} · {{ \App\Models\User::STATUS_LABELS[$account->status] }}</span>
+                    <span class="text-sm text-muted">{{ $account->role->label() }} · {{ $account->status->label() }}</span>
                 </a>
             </li>
         @empty

@@ -56,12 +56,12 @@ Route::prefix('admin')->middleware(['auth', 'auth.session', 'active'])->group(fu
     Route::middleware('admin')->group(function () {
         Route::get('/users', [UserController::class, 'index'])->name('admin.users.index');
         Route::get('/users/{user}', [UserController::class, 'show'])->name('admin.users.show');
-        Route::put('/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
-        Route::middleware('throttle:30,1,moderation')->group(function () {
+        Route::put('/users/{user}', [UserController::class, 'update'])->middleware('can:manage,user')->name('admin.users.update');
+        Route::middleware(['throttle:30,1,moderation', 'can:manage,user'])->group(function () {
             Route::delete('/users/{user}/content', [UserController::class, 'removeContent'])->name('admin.users.content');
             Route::post('/users/{user}/password-reset', [UserController::class, 'sendPasswordReset'])->name('admin.users.password-reset');
         });
-        Route::middleware('throttle:10,1,admin')->group(function () {
+        Route::middleware(['throttle:10,1,admin', 'can:manage,user'])->group(function () {
             Route::put('/users/{user}/role', [UserController::class, 'updateRole'])->name('admin.users.role');
             Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('admin.users.destroy');
         });

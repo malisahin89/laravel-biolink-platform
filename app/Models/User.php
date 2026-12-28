@@ -2,7 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
+use App\Notifications\AddressTaken;
 use App\Notifications\ConfirmNewEmail;
+use App\Notifications\ResetPasswordLink;
 use App\Support\MailLimit;
 use App\Support\ReleasedUsernames;
 use Database\Factories\UserFactory;
@@ -36,14 +40,6 @@ class User extends Authenticatable
         'facebook' => ['label' => 'Facebook', 'icon' => 'facebook', 'url' => 'https://facebook.com/'],
     ];
 
-    public const STATUSES = ['active', 'inactive', 'banned'];
-
-    public const STATUS_LABELS = ['active' => 'Aktif', 'inactive' => 'Pasif', 'banned' => 'Engelli'];
-
-    public const ROLES = ['user', 'admin'];
-
-    public const ROLE_LABELS = ['user' => 'Kullanıcı', 'admin' => 'Admin'];
-
     protected $attributes = [
         'show_email' => false,
         'status' => 'active',
@@ -70,10 +66,18 @@ class User extends Authenticatable
             return false;
         }
 
+        // A taken address looks the same on screen; only its owner is told.
+        $taken = static::where('email', $email)->whereKeyNot($this->id)->exists();
+
         $this->forceFill(['pending_email' => $email])->save();
-        Notification::route('mail', $email)->notify(new ConfirmNewEmail($this->id, $email));
+        Notification::route('mail', $email)->notify($taken ? new AddressTaken : new ConfirmNewEmail($this->id, $email));
 
         return true;
+    }
+
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new ResetPasswordLink($token));
     }
 
     // "id" yerine "username" ile kullanıcıyı bulma
@@ -84,24 +88,18 @@ class User extends Authenticatable
 
     public function isActive(): bool
     {
-        return $this->status === 'active';
+        return $this->status === UserStatus::Active;
     }
 
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return $this->role === UserRole::Admin;
     }
 
     /** Administrator accounts are for management only and have no public page. */
     public function hasPublicPage(): bool
     {
         return $this->isActive() && ! $this->isAdmin();
-    }
-
-    /** Admins manage every account but their own, so they cannot lock themselves out. */
-    public function canManage(User $other): bool
-    {
-        return $this->isAdmin() && ! $this->is($other);
     }
 
     /** Removes the account with everything that belongs to it. */
@@ -151,6 +149,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'links' => 'array',
             'show_email' => 'boolean',
+            'status' => UserStatus::class,
+            'role' => UserRole::class,
         ];
     }
 }
