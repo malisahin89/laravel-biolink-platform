@@ -1,7 +1,7 @@
 
-# 🔗 Custom Link Sharing Platform – Laravel 13 Bootstrap UI Auth + TailAdmin Template
+# 🔗 Custom Link Sharing Platform – Laravel 13 Bootstrap UI Auth
 
-Bu proje, kullanıcıların **kendi seçtikleri kullanıcı adıyla** kayıt olup, kendi bağlantılarını kolayca paylaşabilecekleri bir sistemdir. Laravel 13, TailAdmin UI ve Bootstrap UI Auth kullanılarak geliştirilmiştir.
+Bu proje, kullanıcıların **kendi seçtikleri kullanıcı adıyla** kayıt olup, kendi bağlantılarını kolayca paylaşabilecekleri bir sistemdir. Laravel 13, Tailwind CSS 4 ve Bootstrap UI Auth kullanılarak geliştirilmiştir.
 
 ---
 ## 🎥 Video Tanıtımı
@@ -41,9 +41,9 @@ Bu proje, kullanıcıların **kendi seçtikleri kullanıcı adıyla** kayıt olu
 ## 🧩 Özellikler
 
 - ✅ Kullanıcı kaydı ve girişi (Bootstrap UI Auth)
-- ✅ Kullanıcı adı seçimiyle özel bağlantı sayfası (örnek: `site.com/@kullaniciadi`)
+- ✅ Kullanıcı adı seçimiyle özel bağlantı sayfası (örnek: `site.com/kullaniciadi`)
 - ✅ Kişisel bağlantı yönetimi ve paylaşımı
-- ✅ TailAdmin arayüzü ile modern ve responsive tasarım
+- ✅ Responsive, açık ve koyu temalı yönetim paneli
 - ✅ Laravel 13 ile güvenli ve ölçeklenebilir yapı
 
 ---
@@ -141,7 +141,6 @@ php artisan users:decode-entities --apply
 
 - [Laravel 13](https://laravel.com)
 - [Vite](https://vite.dev) + [Tailwind CSS 4](https://tailwindcss.com)
-- [TailAdmin](https://tailadmin.com)
 - [Bootstrap UI Auth](https://github.com/laravel/ui)
 - [MySQL](https://www.mysql.com)
 
@@ -157,3 +156,10 @@ Bu proje açık kaynaklıdır ve [MIT Lisansı](LICENSE) ile lisanslanmıştır.
 
 Muhammet Ali ŞAHİN – [LinkedIn Profilim](https://www.linkedin.com/in/muhammetalisahin/)
 
+## Accounts
+
+- Profile pages are at `/{username}`; old `/@username` addresses redirect. Usernames that match a route or a file in `public/` are refused. After adding a route, run `php artisan users:check-usernames`.
+
+- Admins (`/admin/users`, `/admin/site`, `/admin/logs`) view accounts, change status and role, delete accounts, and see site statistics and the action log. They cannot change their own account there. Admin accounts are for management only: they have no profile screens and no public page.
+- Appoint the first admin: `php artisan users:role you@example.com admin`
+- Password reset and email change links are sent by mail. With `MAIL_MAILER=log` they are written to `storage/logs/laravel.log`; configure SMTP in `.env` for real delivery.

@@ -1,290 +1,122 @@
-@extends('dashboard.layouts.app')
+<x-layouts.panel title="Profil" intro="Herkese açık sayfanda görünen bilgiler.">
+    @push('scripts')
+        @vite('resources/js/panel/profile.js')
+    @endpush
 
-@section('title', 'Profile Edit')
-@section('pagename', 'profile-edit')
+    <section id="fotograf" class="card flex flex-wrap items-center gap-5">
+        <img src="{{ $user->photoUrl() }}" alt="Mevcut profil fotoğrafın" width="96" height="96"
+            class="size-24 rounded-full border border-ink object-cover">
 
-@section('content')
-    <main>
-        <div class="p-4 mx-auto max-w-(--breakpoint-2xl) md:p-6">
-            {{-- <!-- Breadcrumb Start --> --}}
-            <div x-data="{ pageName: `Profile Edit` }">
-                <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-                    <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90" x-text="pageName"></h2>
+        @if ($user->profile_image)
+            <form method="POST" action="{{ route('dashboard.profile.photo.destroy') }}" class="order-last"
+                data-confirm="Profil fotoğrafı kaldırılsın mı?">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-outline">
+                    <i data-lucide="trash-2" class="size-4"></i>Kaldır
+                </button>
+            </form>
+        @endif
 
-                    <nav>
-                        <ol class="flex items-center gap-1.5">
-                            <li>
-                                <a class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
-                                    href="{{ route('dashboard.index') }}">
-                                    Home
-                                    <svg class="stroke-current" width="17" height="16" viewBox="0 0 17 16"
-                                        fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M6.0765 12.667L10.2432 8.50033L6.0765 4.33366" stroke=""
-                                            stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
-                                    </svg>
-                                </a>
-                            </li>
-                            <li class="text-sm text-gray-800 dark:text-white/90" x-text="pageName"></li>
-                        </ol>
-                    </nav>
+        <form method="POST" action="{{ route('dashboard.profile.photo.update') }}" enctype="multipart/form-data">
+            @csrf
+            @method('PUT')
+
+            <input type="file" id="profile_photo" name="profile_photo" accept="image/jpeg,image/png,image/gif" class="peer sr-only">
+            <label for="profile_photo" class="btn btn-outline cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-signal">
+                <i data-lucide="camera" class="size-4"></i>Fotoğrafı değiştir
+            </label>
+            <p class="mt-2 text-sm text-muted">JPG, PNG veya GIF, en fazla 4 MB. Kare olarak kırpılır.</p>
+
+            @error('profile_photo')
+                <p class="mt-1.5 text-sm text-signal-dark">{{ $message }}</p>
+            @enderror
+        </form>
+    </section>
+
+    @if ($user->pending_email)
+        <section class="card flex flex-wrap items-center justify-between gap-3 !border-signal">
+            <p class="min-w-0 text-sm [overflow-wrap:anywhere]">
+                <strong>{{ $user->pending_email }}</strong> adresi onay bekliyor. Onaylanana kadar eski adresin geçerli.
+            </p>
+            <form method="POST" action="{{ route('dashboard.email.cancel') }}">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-outline">İptal et</button>
+            </form>
+        </section>
+    @endif
+
+    <form method="POST" action="{{ route('dashboard.profile.update') }}" class="space-y-6" novalidate>
+        @csrf
+        @method('PUT')
+
+        <fieldset id="kisisel" class="card">
+            <legend class="sr-only">Kişisel bilgiler</legend>
+            <h2 aria-hidden="true" class="mb-5 text-lg font-bold">Kişisel bilgiler</h2>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+                <x-panel.field name="name" label="Ad" :value="$user->name" autocomplete="given-name" />
+                <x-panel.field name="surname" label="Soyad" :value="$user->surname" autocomplete="family-name" />
+
+                <div class="sm:col-span-2">
+                    <x-panel.field name="username" label="Kullanıcı adı" :value="$user->username" autocomplete="username"
+                        autocapitalize="none" spellcheck="false" hint="Değiştirirsen sayfanın adresi de değişir; eski adres çalışmaz." />
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label for="bio" class="mb-1.5 block text-sm font-semibold">Biyografi</label>
+                    <textarea id="bio" name="bio" rows="4" maxlength="1000" aria-invalid="{{ $errors->has('bio') ? 'true' : 'false' }}"
+                        class="field">{{ old('bio', $user->bio) }}</textarea>
+                    <p class="mt-1 text-right text-sm text-muted"><span id="bioCount">0</span>/1000</p>
+                    @error('bio')
+                        <p class="text-sm text-signal-dark">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
-            {{-- <!-- Breadcrumb End --> --}}
+        </fieldset>
 
-            <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] lg:p-6">
-                <h3 class="mb-5 text-lg font-semibold text-gray-800 dark:text-white/90 lg:mb-7">
-                    Profile Edit
-                </h3>
+        <fieldset id="iletisim" class="card">
+            <legend class="sr-only">İletişim</legend>
+            <h2 aria-hidden="true" class="mb-5 text-lg font-bold">İletişim</h2>
 
-                <div class="p-5 mb-6 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
-                    <div class="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <x-panel.field name="email" type="email" label="E-posta" :value="$user->email" autocomplete="email" />
 
-
-                        {{-- Profil Fotoğrafı Güncelleme Formu --}}
-                        <form action="{{ route('dashboard.profile.photo.update') }}" method="POST"
-                            enctype="multipart/form-data">
-                            @csrf
-                            @method('PUT')
-
-                            <div class="flex flex-col items-center w-full gap-6 xl:flex-row">
-                                {{-- Profil Fotoğrafı --}}
-                                <div class="w-40 h-40 overflow-hidden border border-gray-200 dark:border-gray-800">
-                                    <img id="profilePreview"
-                                        src="{{ !empty(Auth::user()->profile_image) ? asset('storage/profile_photos/' . Auth::user()->profile_image) : asset('dashboard/src/images/user/owner.webp') }}"
-                                        alt="user" />
-                                </div>
-
-                                {{-- Dosya input + buton --}}
-                                <div>
-                                    <input type="file" name="profile_photo" id="profilePhotoInput" class="hidden"
-                                        accept="image/*" />
-
-                                    <button type="button" id="photoTriggerButton"
-                                        class="flex items-center gap-2 rounded-full border border-gray-400 bg-white px-4 py-3 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200">
-                                        <svg class="fill-current" width="18" height="18" viewBox="0 0 18 18"
-                                            fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path fill-rule="evenodd" clip-rule="evenodd"
-                                                d="M15.0911 2.78206C14.2125 1.90338 12.7878 1.90338 11.9092 2.78206L4.57524 10.116C4.26682 10.4244 4.0547 10.8158 3.96468 11.2426L3.31231 14.3352C3.25997 14.5833 3.33653 14.841 3.51583 15.0203C3.69512 15.1996 3.95286 15.2761 4.20096 15.2238L7.29355 14.5714C7.72031 14.4814 8.11172 14.2693 8.42013 13.9609L15.7541 6.62695C16.6327 5.74827 16.6327 4.32365 15.7541 3.44497L15.0911 2.78206ZM12.9698 3.84272C13.2627 3.54982 13.7376 3.54982 14.0305 3.84272L14.6934 4.50563C14.9863 4.79852 14.9863 5.2734 14.6934 5.56629L14.044 6.21573L12.3204 4.49215L12.9698 3.84272ZM11.2597 5.55281L5.6359 11.1766C5.53309 11.2794 5.46238 11.4099 5.43238 11.5522L5.01758 13.5185L6.98394 13.1037C7.1262 13.0737 7.25666 13.003 7.35947 12.9002L12.9833 7.27639L11.2597 5.55281Z"
-                                                fill="" />
-                                        </svg>
-                                        <span id="photoButtonText">Change Profile Photo</span>
-                                    </button>
-
-                                    {{-- Submit Button (başta gizli) --}}
-                                    <button type="submit" id="submitPhotoBtn"
-                                        class="hidden flex w-full justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 sm:w-auto">
-                                        Change Profile
-                                    </button>
-
-                                    @error('profile_photo')
-                                        <span class="text-warning-500 text-sm">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                            </div>
-                        </form>
-
-
-
-
-                    </div>
+                    {{-- The hidden field sends "0" when the box is unchecked --}}
+                    <input type="hidden" name="show_email" value="0">
+                    <label class="mt-3 flex items-center gap-2.5 text-sm">
+                        <input type="checkbox" name="show_email" value="1" class="size-4 accent-signal" @checked(old('show_email', $user->show_email))>
+                        E-postamı sayfamda göster
+                    </label>
                 </div>
 
-                <div class="p-5 mb-6 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
-                    <form class="flex flex-col" action="{{ route('dashboard.profile.update') }}" method="POST">
-                        @csrf
-                        @method('PUT')
-
-                        <div class="mt-7">
-                            <h5 class="mb-5 text-lg font-medium text-gray-800 dark:text-white/90 lg:mb-6">Social Links</h5>
-
-                            <div class="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
-                                {{-- <!-- Youtube --> --}}
-                                <div class="col-span-2 lg:col-span-1">
-                                    <label
-                                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Youtube</label>
-                                    <input name="youtube" type="text" value="{{ old('youtube', $user->youtube) }}"
-                                        class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-400 bg-transparent px-4 py-2.5 text-sm 
-                                        @error('youtube') border-error-500 @enderror">
-                                    @error('youtube')
-                                        <span class="text-warning-500 text-sm">{{ $message }}</span>
-                                    @enderror
-                                </div>
-
-                                {{-- <!-- Github --> --}}
-                                <div class="col-span-2 lg:col-span-1">
-                                    <label
-                                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Github</label>
-                                    <input name="github" type="text" value="{{ old('github', $user->github) }}"
-                                        class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-400 bg-transparent px-4 py-2.5 text-sm 
-                                        @error('github') border-error-500 @enderror">
-                                    @error('github')
-                                        <span class="text-warning-500 text-sm">{{ $message }}</span>
-                                    @enderror
-                                </div>
-
-                                {{-- <!-- Facebook --> --}}
-                                <div class="col-span-2 lg:col-span-1">
-                                    <label
-                                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Facebook</label>
-                                    <input name="facebook" type="text" value="{{ old('facebook', $user->facebook) }}"
-                                        class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-400 bg-transparent px-4 py-2.5 text-sm 
-                                        @error('facebook') border-error-500 @enderror">
-                                    @error('facebook')
-                                        <span class="text-warning-500 text-sm">{{ $message }}</span>
-                                    @enderror
-                                </div>
-
-                                {{-- <!-- X.com --> --}}
-                                <div class="col-span-2 lg:col-span-1">
-                                    <label
-                                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">X.com</label>
-                                    <input name="x" type="text" value="{{ old('x', $user->x) }}"
-                                        class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-400 bg-transparent px-4 py-2.5 text-sm 
-                                        @error('x') border-error-500 @enderror">
-                                    @error('x')
-                                        <span class="text-warning-500 text-sm">{{ $message }}</span>
-                                    @enderror
-                                </div>
-
-                                {{-- <!-- Linkedin --> --}}
-                                <div class="col-span-2 lg:col-span-1">
-                                    <label
-                                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Linkedin</label>
-                                    <input name="linkedin" type="text" value="{{ old('linkedin', $user->linkedin) }}"
-                                        class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-400 bg-transparent px-4 py-2.5 text-sm 
-                                        @error('linkedin') border-error-500 @enderror">
-                                    @error('linkedin')
-                                        <span class="text-warning-500 text-sm">{{ $message }}</span>
-                                    @enderror
-                                </div>
-
-                                {{-- <!-- Instagram --> --}}
-                                <div class="col-span-2 lg:col-span-1">
-                                    <label
-                                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Instagram</label>
-                                    <input name="instagram" type="text" value="{{ old('instagram', $user->instagram) }}"
-                                        class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-400 bg-transparent px-4 py-2.5 text-sm 
-                                        @error('instagram') border-error-500 @enderror">
-                                    @error('instagram')
-                                        <span class="text-warning-500 text-sm">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
-
-                        {{-- <!-- Personal Information --> --}}
-                        <div class="mt-7">
-                            <h5 class="mb-5 text-lg font-medium text-gray-800 dark:text-white/90 lg:mb-6">Personal
-                                Information</h5>
-
-                            <div class="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
-                                {{-- <!-- Username --> --}}
-                                <div class="col-span-2">
-                                    <label
-                                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Username</label>
-                                    <input name="username" type="text" value="{{ old('username', $user->username) }}"
-                                        class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-400 bg-transparent px-4 py-2.5 text-sm 
-                                        @error('username') border-error-500 @enderror">
-                                    @error('username')
-                                        <span class="text-warning-500 text-sm">{{ $message }}</span>
-                                    @enderror
-                                </div>
-
-                                {{-- <!-- First Name --> --}}
-                                <div class="col-span-2 lg:col-span-1">
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">First
-                                        Name</label>
-                                    <input name="name" type="text" value="{{ old('name', $user->name) }}"
-                                        class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-400 bg-transparent px-4 py-2.5 text-sm 
-                                        @error('name') border-error-500 @enderror">
-                                    @error('name')
-                                        <span class="text-warning-500 text-sm">{{ $message }}</span>
-                                    @enderror
-                                </div>
-
-                                {{-- <!-- Last Name --> --}}
-                                <div class="col-span-2 lg:col-span-1">
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Last
-                                        Name</label>
-                                    <input name="surname" type="text" value="{{ old('surname', $user->surname) }}"
-                                        class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-400 bg-transparent px-4 py-2.5 text-sm 
-                                        @error('surname') border-error-500 @enderror">
-                                    @error('surname')
-                                        <span class="text-warning-500 text-sm">{{ $message }}</span>
-                                    @enderror
-                                </div>
-
-                                {{-- <!-- Email --> --}}
-                                <div class="col-span-2 lg:col-span-1">
-                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Email
-                                        Address</label>
-                                    <input name="email" type="text" value="{{ old('email', $user->email) }}"
-                                        class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-400 bg-transparent px-4 py-2.5 text-sm 
-                                        @error('email') border-error-500 @enderror">
-                                    @error('email')
-                                        <span class="text-warning-500 text-sm">{{ $message }}</span>
-                                    @enderror
-
-                                    {{-- The hidden field sends "0" when the box is unchecked --}}
-                                    <input type="hidden" name="show_email" value="0">
-                                    <label class="mt-2 flex items-center gap-2 text-sm text-gray-700 dark:text-gray-400">
-                                        <input type="checkbox" name="show_email" value="1" class="size-4 accent-brand-500" @checked(old('show_email', $user->show_email))>
-                                        Show my email on my public page
-                                    </label>
-                                </div>
-
-                                {{-- <!-- Phone --> --}}
-                                <div class="col-span-2 lg:col-span-1">
-                                    <label for="phone"
-                                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                                        Phone
-                                    </label>
-                                    <input id="phone" name="phone" type="text"
-                                        value="{{ old('phone', $user->phone) }}"
-                                        pattern="\+90\s?\(\d{3}\)\s?\d{3}\s?\d{2}\s?\d{2}"
-                                        title="Telefon numarası +90 (555) 555 55 55 formatında olmalıdır."
-                                        class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-400 bg-transparent px-4 py-2.5 text-sm 
-                                    @error('phone') border-error-500 @enderror"
-                                        placeholder="+90 (555) 555 55 55">
-
-                                    @error('phone')
-                                        <span class="text-warning-500 text-sm">{{ $message }}</span>
-                                    @enderror
-                                </div>
-
-
-
-                                {{-- <!-- Bio --> --}}
-                                <div class="col-span-2 lg:col-span-1">
-                                    <label
-                                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Bio</label>
-                                    <input name="bio" type="text" value="{{ old('bio', $user->bio) }}"
-                                        class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-400 bg-transparent px-4 py-2.5 text-sm 
-                                        @error('bio') border-error-500 @enderror">
-                                    @error('bio')
-                                        <span class="text-warning-500 text-sm">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center gap-3 px-2 mt-6 lg:justify-end">
-                            <button type="submit"
-                                class="flex w-full justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 sm:w-auto">
-                                Save Changes
-                            </button>
-                        </div>
-                    </form>
-
+                <div class="order-last sm:col-span-2">
+                    <x-panel.field name="current_password" type="password" label="Mevcut şifre" autocomplete="current-password"
+                        hint="Yalnızca e-posta adresini değiştiriyorsan gerekli." />
                 </div>
+
+                <x-panel.field name="phone" type="tel" label="Telefon" :value="$user->phone" autocomplete="tel"
+                    placeholder="+90 (555) 555 55 55" hint="Girersen sayfanda herkese görünür." />
             </div>
+        </fieldset>
+
+        <fieldset id="sosyal" class="card">
+            <legend class="sr-only">Sosyal hesaplar</legend>
+            <h2 aria-hidden="true" class="text-lg font-bold">Sosyal hesaplar</h2>
+            <p class="mb-5 mt-1 text-sm text-muted">Yalnızca kullanıcı adını yaz. Boş bıraktıkların görünmez.</p>
+
+            <div class="grid gap-5">
+                @foreach (\App\Models\User::SOCIALS as $column => $social)
+                    <x-panel.field :name="$column" :label="$social['label']" :value="$user->{$column}"
+                        :prefix="\Illuminate\Support\Str::after($social['url'], 'https://')" autocapitalize="none" spellcheck="false" />
+                @endforeach
+            </div>
+        </fieldset>
+
+        <div class="sticky bottom-0 -mx-4 border-t border-line bg-paper px-4 py-4 sm:mx-0 sm:px-0">
+            <button type="submit" class="btn btn-solid w-full sm:w-auto">Değişiklikleri kaydet</button>
         </div>
-        </div>
-    </main>
-
-
-@endsection
-
-@push('scripts')
-    @vite('resources/js/dashboard/profile-edit.js')
-@endpush
+    </form>
+</x-layouts.panel>

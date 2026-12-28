@@ -32,7 +32,7 @@ class EmailVisibilityTest extends TestCase
         $user = $this->user();
 
         $this->assertTrue($user->fresh()->show_email);
-        $this->get('/@'.$user->username)->assertOk()->assertSee('mailto:ada@example.com', false);
+        $this->get('/'.$user->username)->assertOk()->assertSee('mailto:ada@example.com', false);
     }
 
     public function test_user_can_hide_and_show_the_email_again(): void
@@ -43,7 +43,7 @@ class EmailVisibilityTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertFalse($user->fresh()->show_email);
-        $this->get('/@'.$user->username)->assertOk()->assertDontSee('ada@example.com');
+        $this->get('/'.$user->username)->assertOk()->assertDontSee('ada@example.com');
 
         $this->put('/admin/profile/update', $this->profileData($user, ['show_email' => '1']))
             ->assertSessionHasNoErrors();

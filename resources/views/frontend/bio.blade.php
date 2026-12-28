@@ -1,18 +1,9 @@
 @php
     $fullName = $user->name . ' ' . $user->surname;
-    $photo = $user->profile_image
-        ? asset('storage/profile_photos/' . $user->profile_image)
-        : asset('dashboard/src/images/user/owner.webp');
+    $photo = $user->photoUrl();
     $phone = preg_replace('/^\+90(\d{3})(\d{3})(\d{2})(\d{2})$/', '+90 ($1) $2 $3 $4', (string) $user->phone);
 
-    $socials = collect([
-        ['github', 'GitHub', 'https://github.com/', $user->github],
-        ['instagram', 'Instagram', 'https://instagram.com/', $user->instagram],
-        ['youtube', 'YouTube', 'https://youtube.com/@', $user->youtube],
-        ['linkedin', 'LinkedIn', 'https://linkedin.com/in/', $user->linkedin],
-        ['twitter', 'X', 'https://x.com/', $user->x],
-        ['facebook', 'Facebook', 'https://facebook.com/', $user->facebook],
-    ])->filter(fn (array $social) => filled($social[3]));
+    $socials = collect(\App\Models\User::SOCIALS)->filter(fn (array $social, string $column) => filled($user->{$column}));
 @endphp
 
 <x-layouts.public :title="$fullName . ' (@' . $user->username . ')'" :description="$user->bio">
@@ -32,9 +23,9 @@
 
             @if ($socials->isNotEmpty())
                 <ul class="mt-7 flex flex-wrap justify-center gap-2 sm:gap-3">
-                    @foreach ($socials as [$icon, $label, $base, $handle])
+                    @foreach ($socials as $column => ['icon' => $icon, 'label' => $label, 'url' => $base])
                         <li>
-                            <a href="{{ $base . $handle }}" target="_blank" rel="noopener noreferrer" title="{{ $label }}"
+                            <a href="{{ $base . $user->{$column} }}" target="_blank" rel="noopener noreferrer" title="{{ $label }}"
                                 aria-label="{{ $label }}"
                                 class="grid size-11 place-items-center sm:size-12 rounded-full border border-line bg-white transition-colors hover:border-ink hover:bg-ink hover:text-paper">
                                 <i data-lucide="{{ $icon }}" class="size-5"></i>
@@ -45,11 +36,12 @@
             @endif
         </header>
 
-        @if (filled($user->links))
+        @if ($links = $user->activeLinks())
             <ul class="mt-10 space-y-3">
-                @foreach ($user->links as $link)
+                @foreach ($links as $link)
                     <li>
-                        <a href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer"
+                        {{-- Goes through the app so that the click is counted. --}}
+                        <a href="{{ isset($link['id']) ? route('showprofile.link', [$user, $link['id']]) : $link['url'] }}" target="_blank" rel="noopener noreferrer"
                             class="group flex items-center gap-4 rounded-2xl border border-ink bg-white px-5 py-4 transition-colors hover:bg-lime">
                             <span class="min-w-0 flex-1">
                                 <span class="block font-semibold [overflow-wrap:anywhere]">{{ $link['title'] }}</span>

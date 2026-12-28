@@ -33,7 +33,7 @@
                     <input id="preview-name" type="text" data-slug-input autocomplete="off" placeholder="Ad Soyad" class="field mt-2">
 
                     <p class="mt-3 break-all text-sm text-muted">
-                        {{ $host }}/@<span data-slug-output class="font-semibold text-ink">adsoyad</span>
+                        {{ $host }}/<span data-slug-output class="font-semibold text-ink">adsoyad</span>
                     </p>
 
                     <a href="{{ auth()->check() ? route('showprofile', auth()->user()) : route('register') }}" class="btn btn-solid mt-6">

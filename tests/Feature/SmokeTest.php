@@ -33,7 +33,7 @@ class SmokeTest extends TestCase
 
     public static function publicPages(): array
     {
-        return [['/'], ['/login'], ['/register'], ['/up']];
+        return [['/'], ['/login'], ['/register'], ['/password/reset'], ['/up']];
     }
 
     #[DataProvider('dashboardPages')]
@@ -46,17 +46,14 @@ class SmokeTest extends TestCase
     {
         return array_map(fn (string $uri) => [$uri], [
             '/admin',
-            '/admin/profile',
             '/admin/profile/edit',
             '/admin/biolink',
-            '/admin/blade/login',
-            '/admin/blade/sign-up',
-            '/admin/blade/reset-password',
-            '/admin/blade/two-step-verification',
+            '/admin/stats',
+            '/admin/security',
         ]);
     }
 
-    public function test_cache_clear_endpoint_no_longer_exists(): void
+    public function test_cache_cannot_be_cleared_by_visiting_a_link(): void
     {
         $this->actingAs($this->user())->get('/admin/cache-clear')->assertNotFound();
     }
@@ -95,18 +92,18 @@ class SmokeTest extends TestCase
             'name' => 'Grace',
             'surname' => 'Hopper',
             'username' => 'grace',
-            'email' => 'grace@example.com',
+            'email' => $user->email,
             'phone' => '+90 (532) 461 39 63',
-        ])->assertRedirect('/admin/profile');
+        ])->assertRedirect('/admin/profile/edit');
 
         // A second update in the same process used to die on a redeclared function.
         $this->put('/admin/profile/update', [
             'name' => 'Grace',
             'surname' => 'Hopper',
             'username' => 'grace',
-            'email' => 'grace@example.com',
+            'email' => $user->email,
             'phone' => '+90 (532) 461 39 63',
-        ])->assertRedirect('/admin/profile');
+        ])->assertRedirect('/admin/profile/edit');
 
         $this->assertDatabaseHas('users', ['id' => $user->id, 'username' => 'grace', 'phone' => '+905324613963']);
     }
@@ -118,7 +115,7 @@ class SmokeTest extends TestCase
         $user->update(['profile_image' => 'old.webp']);
         Storage::disk('public')->put('profile_photos/old.webp', 'old');
 
-        $this->actingAs($user)->put('/admin/dashboard/profile/photo', [
+        $this->actingAs($user)->put('/admin/profile/photo', [
             'profile_photo' => UploadedFile::fake()->image('me.png', 40, 40),
         ])->assertSessionHas('success');
 
@@ -136,8 +133,63 @@ class SmokeTest extends TestCase
             'links' => [['title' => 'Blog', 'url' => 'https://example.com'], ['title' => '', 'url' => '']],
         ])->assertSessionHas('success');
 
-        $this->assertSame([['title' => 'Blog', 'url' => 'https://example.com']], $user->fresh()->links);
-        $this->get('/@'.$user->username)->assertOk()->assertSee('https://example.com');
+        [$link] = $user->fresh()->links;
+        $this->assertSame(['Blog', 'https://example.com', true], [$link['title'], $link['url'], $link['active']]);
+        $this->get('/'.$user->username)->assertOk()->assertSee('/link/'.$link['id'], false);
+    }
+
+    public function test_old_profile_address_redirects_to_the_editor(): void
+    {
+        $this->actingAs($this->user())->get('/admin/profile')->assertRedirect('/admin/profile/edit');
+    }
+
+    public function test_links_must_be_web_addresses_and_complete(): void
+    {
+        $user = $this->user();
+
+        $this->actingAs($user)->put('/admin/biolink/update', [
+            'links' => [['title' => 'Kötü', 'url' => 'javascript://%0aalert(1)'], ['title' => 'Eksik', 'url' => '']],
+        ])->assertSessionHasErrors(['links.0.url', 'links.1.url']);
+
+        $this->assertSame([], $user->fresh()->links);
+    }
+
+    public function test_link_order_is_kept_and_all_links_can_be_removed(): void
+    {
+        $user = $this->user();
+
+        $this->actingAs($user)->put('/admin/biolink/update', [
+            'links' => [3 => ['title' => 'B', 'url' => 'https://b.example'], 1 => ['title' => 'A', 'url' => 'https://a.example']],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(['B', 'A'], array_column($user->fresh()->links, 'title'));
+
+        $this->put('/admin/biolink/update')->assertSessionHasNoErrors();
+
+        $this->assertSame([], $user->fresh()->links);
+    }
+
+    public function test_tag_only_name_is_rejected_and_empty_phone_mask_is_ignored(): void
+    {
+        $user = $this->user();
+        $data = [...$user->only('surname', 'username', 'email'), 'phone' => '+90 (   )'];
+
+        $this->actingAs($user)->put('/admin/profile/update', [...$data, 'name' => '<b></b>'])
+            ->assertSessionHasErrors('name');
+
+        $this->put('/admin/profile/update', [...$data, 'name' => 'Ada'])->assertSessionHasNoErrors();
+
+        $this->assertNull($user->fresh()->phone);
+    }
+
+    public function test_each_social_link_uses_its_own_handle(): void
+    {
+        $user = User::factory()->create(['links' => [], 'github' => 'gh-handle', 'x' => 'x-handle']);
+
+        $this->get('/'.$user->username)
+            ->assertSee('https://github.com/gh-handle')
+            ->assertSee('https://x.com/x-handle')
+            ->assertDontSee('https://facebook.com/');
     }
 
     public function test_unknown_urls_return_404_then_429(): void
@@ -147,5 +199,20 @@ class SmokeTest extends TestCase
         }
 
         $this->get('/missing')->assertStatus(429);
+    }
+
+    public function test_misses_are_limited_without_blocking_real_pages(): void
+    {
+        $user = $this->user();
+
+        // Single and nested segments share one limit.
+        foreach (range(1, 5) as $i) {
+            $this->get('/nobody')->assertNotFound();
+            $this->get('/a/b/c')->assertNotFound();
+        }
+
+        $this->get('/nobody')->assertStatus(429);
+        $this->get('/a/b/c')->assertStatus(429);
+        $this->get('/'.$user->username)->assertOk();
     }
 }

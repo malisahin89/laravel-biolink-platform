@@ -1,52 +1,68 @@
-@extends('dashboard.layouts.app')
+<x-layouts.panel :title="'Merhaba, ' . $user->name" intro="Sayfanın durumu burada.">
+    <section class="card">
+        <h2 class="text-lg font-bold">Sayfan yayında</h2>
+        <p class="mt-1 text-muted [overflow-wrap:anywhere]">{{ route('showprofile', $user) }}</p>
 
-@section('title', 'Profile')
-@section('pagename', 'profile')
-
-@section('content')
-    <!-- ===== Main Content Start ===== -->
-    <main>
-        <div class="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">
-            <!-- Breadcrumb Start -->
-            <div x-data="{ pageName: `Blank Page` }">
-                <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-                    <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90" x-text="pageName"></h2>
-
-                    <nav>
-                        <ol class="flex items-center gap-1.5">
-                            <li>
-                                <a class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
-                                    href="index.html">
-                                    Home
-                                    <svg class="stroke-current" width="17" height="16" viewBox="0 0 17 16"
-                                        fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M6.0765 12.667L10.2432 8.50033L6.0765 4.33366" stroke=""
-                                            stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
-                                    </svg>
-                                </a>
-                            </li>
-                            <li class="text-sm text-gray-800 dark:text-white/90" x-text="pageName"></li>
-                        </ol>
-                    </nav>
-                </div>
-            </div>
-            <!-- Breadcrumb End -->
-
-            <div
-                class="min-h-screen rounded-2xl border border-gray-200 bg-white px-5 py-7 dark:border-gray-800 dark:bg-white/[0.03] xl:px-10 xl:py-12">
-                <div class="mx-auto w-full max-w-[630px] text-center">
-                    <h3 class="mb-4 text-theme-xl font-semibold text-gray-800 dark:text-white/90 sm:text-2xl">
-                        Card Title Here
-                    </h3>
-
-                    <p class="text-sm text-gray-500 dark:text-gray-400 sm:text-base">
-                        Start putting content on grids or panels, you can also use
-                        different combinations of grids.Please check out the
-                        dashboard and other pages
-                    </p>
-                </div>
-            </div>
+        <div class="mt-5 flex flex-wrap gap-3">
+            <a href="{{ route('showprofile', $user) }}" target="_blank" class="btn btn-solid">
+                <i data-lucide="external-link" class="size-4"></i>Sayfayı aç
+            </a>
+            <button type="button" data-copy="{{ route('showprofile', $user) }}" class="btn btn-outline">
+                <i data-lucide="copy" class="size-4"></i>
+                <span data-copy-label aria-live="polite">Adresi kopyala</span>
+            </button>
         </div>
-    </main>
-    <!-- ===== Main Content End ===== -->
-@endsection
+    </section>
+
+    @push('scripts')
+        @vite('resources/js/panel/qr.js')
+    @endpush
+
+    <section class="card flex flex-wrap items-center gap-5">
+        <canvas id="qrCode" data-url="{{ route('showprofile', $user) }}" role="img" aria-label="Sayfanın QR kodu" class="size-40 rounded-xl bg-white"></canvas>
+        <div>
+            <h2 class="text-lg font-bold">QR kod</h2>
+            <p class="mt-1 text-sm text-muted">Kartvizite ya da sunuma ekle.</p>
+            <a id="qrDownload" download="qr-{{ $user->username }}.png" hidden class="btn btn-outline mt-4">
+                <i data-lucide="download" class="size-4"></i>PNG indir
+            </a>
+        </div>
+    </section>
+
+    <dl class="grid grid-cols-2 gap-4">
+        @foreach ([['Link', count($user->links ?? []), 'dashboard.profile.biolink'], ['Sosyal hesap', $user->socialCount(), 'dashboard.profile.edit']] as [$label, $value, $route])
+            <a href="{{ route($route) }}" class="card flex flex-col-reverse hover:border-ink">
+                <dt class="text-sm text-muted">{{ $label }}</dt>
+                <dd class="font-display text-4xl font-extrabold">{{ $value }}</dd>
+            </a>
+        @endforeach
+    </dl>
+
+    <section class="card">
+        <div class="flex items-baseline justify-between gap-3">
+            <h2 class="text-lg font-bold">{{ $completed === count($steps) ? 'Profilin tamam' : 'Profilini tamamla' }}</h2>
+            <p class="text-sm text-muted">{{ $completed }}/{{ count($steps) }}</p>
+        </div>
+
+        <progress value="{{ $completed }}" max="{{ count($steps) }}" aria-label="Profil tamamlanma durumu"
+            class="mt-3 h-2 w-full appearance-none overflow-hidden rounded-full bg-line [&::-moz-progress-bar]:bg-signal [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-signal"></progress>
+
+        <ul class="mt-4 divide-y divide-line">
+            @foreach ($steps as [$label, $done, $url])
+                <li>
+                    @if ($done)
+                        <p class="flex items-center gap-3 py-3 text-muted">
+                            <i data-lucide="check" class="size-4 shrink-0"></i>
+                            <span class="line-through">{{ $label }}</span>
+                            <span class="sr-only">(tamamlandı)</span>
+                        </p>
+                    @else
+                        <a href="{{ $url }}" class="group flex items-center gap-3 py-3 font-semibold">
+                            <i data-lucide="arrow-right" class="size-4 shrink-0 text-signal-dark transition-transform group-hover:translate-x-1"></i>{{ $label }}
+                        </a>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+    </section>
+</x-layouts.panel>

@@ -1,47 +1,15 @@
-@extends('layouts.app')
+<x-layouts.auth title="Şifremi unuttum — MaliSahin89" heading="Şifreni mi unuttun?" intro="E-posta adresini yaz, sıfırlama linki gönderelim.">
+    @if (session('status'))
+        <p role="status" class="mt-6 rounded-xl bg-lime px-4 py-3 text-sm font-semibold text-[#16170f]">{{ session('status') }}</p>
+    @endif
 
-@section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Reset Password') }}</div>
+    <form method="POST" action="{{ route('password.email') }}" class="mt-8 space-y-5">
+        @csrf
+        <x-form.input name="email" type="email" label="E-posta" autocomplete="email" autofocus />
+        <button type="submit" class="btn btn-solid w-full py-3.5">Link gönder</button>
+    </form>
 
-                <div class="card-body">
-                    @if (session('status'))
-                        <div class="alert alert-success" role="alert">
-                            {{ session('status') }}
-                        </div>
-                    @endif
-
-                    <form method="POST" action="{{ route('password.email') }}">
-                        @csrf
-
-                        <div class="row mb-3">
-                            <label for="email" class="col-md-4 col-form-label text-md-end">{{ __('Email Address') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus>
-
-                                @error('email')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-0">
-                            <div class="col-md-6 offset-md-4">
-                                <button type="submit" class="btn btn-primary">
-                                    {{ __('Send Password Reset Link') }}
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-@endsection
+    <p class="mt-6 text-sm text-muted">
+        <a href="{{ route('login') }}" class="font-semibold text-ink underline underline-offset-4">Girişe dön</a>
+    </p>
+</x-layouts.auth>

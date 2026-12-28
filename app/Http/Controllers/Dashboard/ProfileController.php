@@ -3,139 +3,80 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\UpdateProfilePhotoRequest;
+use App\Http\Requests\Dashboard\UpdateProfileRequest;
+use App\Notifications\ConfirmNewEmail;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\Format;
 use Intervention\Image\ImageManager;
 
 class ProfileController extends Controller
 {
-    public function index()
+    public function edit(Request $request): View
     {
-        return view('dashboard.profile.index', [
-            'user' => Auth::user(),
-        ]);
+        return view('dashboard.profile.edit', ['user' => $request->user()]);
     }
 
-    public function edit()
+    public function update(UpdateProfileRequest $request): RedirectResponse
     {
-        return view('dashboard.profile.edit', [
-            'user' => Auth::user(),
-        ]);
-    }
+        $user = $request->user();
 
-    public function update(Request $request)
-    {
-        $user = Auth::user();
+        // A form without the checkbox leaves show_email out, which keeps the stored value.
+        $user->update($request->safe()->except('email', 'current_password'));
 
-        if (! $user) {
-            return redirect()->back()->with('error', 'User not found.');
+        $message = 'Profil güncellendi.';
+
+        if ($request->changesEmail()) {
+            // The address is replaced only after its owner confirms it.
+            $email = $request->validated('email');
+            $user->forceFill(['pending_email' => $email])->save();
+
+            Notification::route('mail', $email)->notify(new ConfirmNewEmail($user->id, $email));
+
+            $message = 'Profil güncellendi. Yeni e-posta adresine onay linki gönderdik.';
         }
 
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'surname' => ['required', 'string', 'max:255'],
-            'username' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9][a-zA-Z0-9._-]{2,254}$/', Rule::unique('users')->ignore($user?->id)],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user?->id)],
-            'phone' => ['nullable', 'string', 'max:20', 'regex:/^\+\d{1,3} \(\d{3}\) \d{3} \d{2} \d{2}$/'],
-            'bio' => ['nullable', 'string'],
-            'show_email' => ['sometimes', 'boolean'],
-            'facebook' => ['nullable', 'string', 'max:255', 'regex:/^[a-zA-Z0-9._-]+$/'],
-            'x' => ['nullable', 'string', 'max:255', 'regex:/^[a-zA-Z0-9._-]+$/'],
-            'linkedin' => ['nullable', 'string', 'max:255', 'regex:/^[a-zA-Z0-9._-]+$/'],
-            'instagram' => ['nullable', 'string', 'max:255', 'regex:/^[a-zA-Z0-9._-]+$/'],
-            'youtube' => ['nullable', 'string', 'max:255', 'regex:/^[a-zA-Z0-9._-]+$/'],
-            'github' => ['nullable', 'string', 'max:255', 'regex:/^[a-zA-Z0-9._-]+$/'],
-        ], [
-            'name.required' => 'Ad alanı zorunludur.',
-            'surname.required' => 'Soyad alanı zorunludur.',
-            'username.required' => 'Kullanıcı adı zorunludur.',
-            'username.unique' => 'Bu kullanıcı adı zaten kullanılıyor.',
-            'email.required' => 'E-posta adresi zorunludur.',
-            'email.unique' => 'Bu e-posta adresi zaten kayıtlı.',
-            'phone.regex' => 'Telefon numarası geçerli bir formatta olmalıdır. Örnek: +905324613963',
-            'facebook.regex' => 'Facebook kullanıcı adı sadece harf, rakam, nokta (.), tire (-) ve alt çizgi (_) içerebilir.',
-            'x.regex' => 'X kullanıcı adı sadece harf, rakam, nokta (.), tire (-) ve alt çizgi (_) içerebilir.',
-            'linkedin.regex' => 'LinkedIn kullanıcı adı sadece harf, rakam, nokta (.), tire (-) ve alt çizgi (_) içerebilir.',
-            'instagram.regex' => 'Instagram kullanıcı adı sadece harf, rakam, nokta (.), tire (-) ve alt çizgi (_) içerebilir.',
-            'youtube.regex' => 'Youtube kullanıcı adı sadece harf, rakam, nokta (.), tire (-) ve alt çizgi (_) içerebilir.',
-            'github.regex' => 'GitHub kullanıcı adı sadece harf, rakam, nokta (.), tire (-) ve alt çizgi (_) içerebilir.',
-        ]);
+        return redirect()->route('dashboard.profile.edit')->with('success', $message);
+    }
 
-        $validatedData = [
-            'name' => strip_tags((string) $request->input('name')),
-            'surname' => strip_tags((string) $request->input('surname')),
-            'username' => strip_tags((string) $request->input('username')),
-            'email' => strip_tags((string) $request->input('email')),
-            'phone' => $this->cleanPhoneNumber($request->input('phone')),
-            'bio' => strip_tags((string) $request->input('bio')),
-            'facebook' => strip_tags((string) $request->input('facebook')),
-            'x' => strip_tags((string) $request->input('x')),
-            'linkedin' => strip_tags((string) $request->input('linkedin')),
-            'instagram' => strip_tags((string) $request->input('instagram')),
-            'youtube' => strip_tags((string) $request->input('youtube')),
-            'github' => strip_tags((string) $request->input('github')),
-        ];
+    public function destroyPhoto(Request $request): RedirectResponse
+    {
+        $user = $request->user();
 
-        $validatedData['show_email'] = $request->boolean('show_email', $user->show_email);
-
-        try {
-            Log::info('Güncelleme Başlamadan Önce', ['data' => $validatedData]);
-
-            $user->update($validatedData);
-
-            Log::info('Güncelleme Başarılı', [
-                'user_id' => $user->id,
-                'updated_by' => auth()->id(),
-                'changes' => $validatedData,
-            ]);
-
-            return redirect()->route('dashboard.profile.index')->with('success', 'Profile updated successfully!');
-        } catch (\Exception $e) {
-            Log::error('Profil güncelleme hatası', [
-                'user_id' => $user->id,
-                'error' => $e->getMessage(),
-            ]);
-
-            return redirect()->back()->with('error', 'Profile update failed. Please try again.');
+        if ($previous = $user->profile_image) {
+            $user->update(['profile_image' => null]);
+            Storage::disk('public')->delete('profile_photos/'.$previous);
         }
 
+        return back()->with('success', 'Profil fotoğrafı kaldırıldı.');
     }
 
-    private function cleanPhoneNumber(?string $phone): string
+    public function updatePhoto(UpdateProfilePhotoRequest $request): RedirectResponse
     {
-        return preg_replace('/[^0-9+]/', '', (string) $phone);
-    }
-
-    public function updatePhoto(Request $request)
-    {
-
-        $request->validate([
-            'profile_photo' => 'required|image|mimes:jpeg,png,jpg,gif|max:4096',
-        ]);
-
-        $user = Auth::user();
+        $user = $request->user();
         $previous = $user->profile_image;
-        $filename = 'profile_'.uniqid().'.webp';
+        $filename = 'profile_'.Str::ulid().'.webp';
 
         $encoded = ImageManager::usingDriver(Driver::class)
             ->decodePath($request->file('profile_photo')->getPathname())
+            ->coverDown(800, 800)
             ->encodeUsingFormat(Format::WEBP, quality: 80);
 
         Storage::disk('public')->put('profile_photos/'.$filename, (string) $encoded);
 
-        $user->profile_image = $filename;
-        $user->save();
+        $user->update(['profile_image' => $filename]);
 
         // The old photo is removed only after the new one has been stored.
         if ($previous) {
             Storage::disk('public')->delete('profile_photos/'.$previous);
         }
 
-        return back()->with('success', 'Profile photo updated successfully.');
+        return back()->with('success', 'Profil fotoğrafı güncellendi.');
     }
 }

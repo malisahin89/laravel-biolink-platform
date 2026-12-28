@@ -44,6 +44,20 @@ class LoginController extends Controller implements HasMiddleware
         ];
     }
 
+    /** Runs after the password was accepted, so only the owner learns the account is closed. */
+    protected function authenticated(Request $request, $user)
+    {
+        if (! $user->isActive()) {
+            $this->guard()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            throw ValidationException::withMessages([
+                $this->username() => ['Hesabın kapatılmış. Destek ile iletişime geç.'],
+            ]);
+        }
+    }
+
     /**
      * The public pages are in Turkish, while the application locale stays English.
      */

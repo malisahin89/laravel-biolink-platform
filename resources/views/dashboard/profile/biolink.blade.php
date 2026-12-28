@@ -1,122 +1,41 @@
-@extends('dashboard.layouts.app')
+@php
+    $links = old('links', $user->links ?? []);
+    $max = \App\Http\Requests\Dashboard\UpdateBioLinksRequest::MAX_LINKS;
+@endphp
 
-@section('title', 'Bio Link Edit')
-@section('pagename', 'biolink-edit')
+<x-layouts.panel title="Linkler" intro="Sayfanda bu sırayla görünürler. Sürükleyerek veya oklarla sırala.">
+    @push('scripts')
+        @vite('resources/js/panel/biolink.js')
+    @endpush
 
-@section('content')
-    <main>
-        <style>
-            .btn {
-                background-color: #2563eb;
-                color: white;
-                padding: 10px 16px;
-                border-radius: 8px;
-                font-size: 14px;
-                cursor: pointer;
-                border: none;
-                transition: background-color 0.3s;
-            }
+    <form id="linkForm" method="POST" action="{{ route('dashboard.profile.biolink.update') }}" novalidate>
+        @csrf
+        @method('PUT')
 
-            .btn:hover {
-                background-color: #1d4ed8;
-            }
+        @error('links')
+            <p class="mb-3 text-sm text-signal-dark">{{ $message }}</p>
+        @enderror
 
-            .btn-danger {
-                background-color: #dc2626;
-            }
+        <ul id="linkList" class="space-y-3" data-max="{{ $max }}" data-next-index="{{ (int) collect($links)->keys()->max() + 1 }}">
+            @foreach ($links as $index => $link)
+                @include('dashboard.profile.link-row')
+            @endforeach
+        </ul>
 
-            .btn-danger:hover {
-                background-color: #b91c1c;
-            }
+        <p id="emptyState" @if ($links) hidden @endif class="card border-dashed text-center text-muted">
+            Henüz link yok. İlkini ekle.
+        </p>
 
-            .draggable-row {
-                cursor: move;
-            }
-        </style>
-
-        <div class="mx-auto max-w-screen-xl p-4 md:p-6">
-            @if (session('success'))
-                <div id="success-toast" class="mb-4 rounded bg-green-100 px-4 py-3 text-warning-600 border border-green-300">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if ($errors->any())
-                <div class="mb-4 rounded-lg bg-red-100 px-4 py-3 text-warning-600 border border-red-300">
-                    <ul class="list-disc pl-5">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            <div
-                class="min-h-screen rounded-2xl border border-gray-200 bg-white px-5 py-7 dark:border-gray-800 dark:bg-white/[0.03] xl:px-10 xl:py-12">
-                <form action="{{ route('dashboard.profile.biolink.update') }}" method="POST">
-                    @csrf
-                    @method('PUT')
-
-                    <ul id="linkList" class="space-y-4" data-next-index="{{ collect(old('links', $user->links ?? []))->keys()->max() + 1 }}">
-                        @foreach (old('links', $user->links ?? []) as $index => $link)
-                            @php
-                                $hasError = $errors->has("links.$index.title") || $errors->has("links.$index.url");
-                            @endphp
-                            <li
-                                class="draggable-row p-5 border rounded-2xl lg:p-6 {{ $hasError ? 'border-error-300 bg-red-50' : 'border-gray-200 bg-gray-50' }} dark:border-gray-800">
-                                <div class="flex flex-wrap gap-4 items-end w-full">
-                                    <div class="flex-1 min-w-[200px]">
-                                        <input name="links[{{ $index }}][title]" type="text" placeholder="Title"
-                                            value="{{ old("links.$index.title", $link['title'] ?? '') }}"
-                                            class="h-11 w-full rounded-md px-4 py-2.5 text-sm bg-white text-gray-800 border {{ $errors->has("links.$index.title") ? 'border-error-300' : 'border-gray-300' }}">
-                                        @error("links.$index.title")
-                                            <p class="text-theme-xs text-error-500 mt-1.5">{{ $message }}</p>
-                                        @enderror
-                                    </div>
-
-                                    <div class="flex-1 min-w-[200px]">
-                                        <input name="links[{{ $index }}][url]" type="text" placeholder="URL"
-                                            value="{{ old("links.$index.url", $link['url'] ?? '') }}"
-                                            class="h-11 w-full rounded-md px-4 py-2.5 text-sm bg-white text-gray-800 border {{ $errors->has("links.$index.url") ? 'border-error-300' : 'border-gray-300' }}">
-                                        @error("links.$index.url")
-                                            <p class="text-theme-xs text-error-500 mt-1.5">{{ $message }}</p>
-                                        @enderror
-                                    </div>
-
-                                    <button type="button" class="btn btn-danger" data-remove-link>Sil</button>
-                                </div>
-                            </li>
-                        @endforeach
-                    </ul>
-
-                    <div class="flex gap-4 mt-6">
-                        <button type="button" id="addLink" class="btn">+ Link Ekle</button>
-                        <button type="submit" class="btn">Kaydet</button>
-                    </div>
-                </form>
-            </div>
+        <div class="sticky bottom-0 -mx-4 mt-4 flex flex-wrap items-center gap-3 border-t border-line bg-paper px-4 py-4 sm:mx-0 sm:px-0">
+            <button type="button" id="addLink" class="btn btn-outline disabled:opacity-40">
+                <i data-lucide="plus" class="size-4"></i>Link ekle
+            </button>
+            <button type="submit" class="btn btn-solid">Kaydet</button>
+            <p id="unsaved" hidden role="status" class="text-sm text-muted">Kaydedilmemiş değişiklik var</p>
         </div>
+    </form>
 
-        <template id="linkRowTemplate">
-            <li class="draggable-row p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6 bg-gray-50">
-                <div class="flex flex-wrap gap-4 items-end">
-                    <div class="flex-1 min-w-[200px]">
-                        <input name="links[__INDEX__][title]" type="text" placeholder="Title"
-                            class="h-11 w-full rounded-md border border-gray-300 px-4 py-2.5 text-sm bg-white text-gray-800">
-                    </div>
-
-                    <div class="flex-1 min-w-[200px]">
-                        <input name="links[__INDEX__][url]" type="text" placeholder="URL"
-                            class="h-11 w-full rounded-md border border-gray-300 px-4 py-2.5 text-sm bg-white text-gray-800">
-                    </div>
-
-                    <button type="button" class="btn btn-danger" data-remove-link>Sil</button>
-                </div>
-            </li>
-        </template>
-    </main>
-@endsection
-
-@push('scripts')
-    @vite('resources/js/dashboard/biolink.js')
-@endpush
+    <template id="linkRowTemplate">
+        @include('dashboard.profile.link-row', ['index' => '__INDEX__', 'link' => []])
+    </template>
+</x-layouts.panel>

@@ -7,8 +7,14 @@
 @source '../views/errors';
 @source '../views/auth/login.blade.php';
 @source '../views/auth/register.blade.php';
+@source '../views/auth/passwords/email.blade.php';
+@source '../views/auth/passwords/reset.blade.php';
 @source '../views/welcome.blade.php';
+@source '../views/dashboard';
 @source '../js/app.js';
+@source '../js/panel';
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
     --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
@@ -21,9 +27,21 @@
     --color-signal: #ff5a1f;
     --color-signal-dark: #b93a0b;
     --color-lime: #d9f55c;
+    --color-surface: #ffffff;
 }
 
 @layer base {
+    /* Only the panel offers a dark theme. It swaps the tokens, so the utilities stay the same. */
+    html.dark {
+        color-scheme: dark;
+        --color-paper: #121309;
+        --color-ink: #f1f1e8;
+        --color-muted: #a6a895;
+        --color-line: #33352a;
+        --color-surface: #1b1c12;
+        --color-signal-dark: #ff8a5c;
+    }
+
     body {
         background-color: var(--color-paper);
         color: var(--color-ink);
@@ -76,7 +94,8 @@
     &:hover {
         background-color: var(--color-signal);
         border-color: var(--color-signal);
-        color: var(--color-ink);
+        /* Fixed: the accent is light enough for dark text in both themes. */
+        color: #16170f;
     }
 }
 
@@ -92,7 +111,7 @@
     width: 100%;
     border-radius: 0.75rem;
     border: 1px solid var(--color-line);
-    background-color: white;
+    background-color: var(--color-surface);
     padding: 0.8rem 1rem;
     font-size: 1rem;
 
@@ -104,5 +123,16 @@
 
     &[aria-invalid='true'] {
         border-color: var(--color-signal-dark);
+    }
+}
+
+@utility card {
+    border-radius: 1.25rem;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-surface);
+    padding: 1.25rem;
+
+    @media (width >= 40rem) {
+        padding: 1.75rem;
     }
 }

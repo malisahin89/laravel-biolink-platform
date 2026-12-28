@@ -27,6 +27,7 @@ class ProfileEncodingTest extends TestCase
             'surname' => "O'Brien",
             'username' => 'ada',
             'email' => "o'brien@example.com",
+            'current_password' => 'password',
             'bio' => 'R&D <script>alert(1)</script>',
         ])->assertSessionHasNoErrors();
 
@@ -36,13 +37,15 @@ class ProfileEncodingTest extends TestCase
 
         $user->refresh();
         $this->assertSame("O'Brien", $user->surname);
-        $this->assertSame("o'brien@example.com", $user->email);
+        $this->assertSame("o'brien@example.com", $user->pending_email);
         $this->assertSame('R&D alert(1)', $user->bio);
-        $this->assertSame([['title' => 'Q&A', 'url' => 'https://example.com/?a=1&b=2']], $user->links);
+        $this->assertSame('Q&A', $user->links[0]['title']);
+        $this->assertSame('https://example.com/?a=1&b=2', $user->links[0]['url']);
 
-        $this->get('/@ada')
+        $this->get('/ada/link/'.$user->links[0]['id'])->assertRedirect('https://example.com/?a=1&b=2');
+
+        $this->get('/ada')
             ->assertSee('Ada O&#039;Brien', false)
-            ->assertSee('href="https://example.com/?a=1&amp;b=2"', false)
             ->assertDontSee('&amp;amp;', false)
             ->assertDontSee('&amp;#039;', false);
     }

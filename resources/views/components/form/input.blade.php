@@ -1,4 +1,4 @@
-@props(['name', 'label', 'type' => 'text'])
+@props(['name', 'label', 'type' => 'text', 'value' => null])
 
 <div>
     <label for="{{ $name }}" class="mb-1.5 block text-sm font-semibold">{{ $label }}</label>
@@ -14,7 +14,7 @@
             </button>
         </div>
     @else
-        <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" value="{{ old($name) }}" required
+        <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" value="{{ old($name, $value) }}" required
             aria-invalid="{{ $errors->has($name) ? 'true' : 'false' }}" {{ $attributes->class('field') }}>
     @endif
 

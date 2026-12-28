@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\ReservedUsernames;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -89,10 +90,12 @@ class RegisterController extends Controller implements HasMiddleware
 
     private function generateUniqueUsername($baseUsername)
     {
+        // A name without any Latin letter or digit leaves the slug empty.
+        $baseUsername = $baseUsername ?: 'user';
         $username = $baseUsername;
         $counter = 1;
 
-        while (User::where('username', $username)->exists()) {
+        while (strlen($username) < 3 || ReservedUsernames::has($username) || User::where('username', $username)->exists()) {
             $username = $baseUsername.'-'.$counter;
             $counter++;
         }
