@@ -126,6 +126,14 @@ php artisan optimize:clear
 
 - Oturum çerezi adı ve oturum serileştirme biçimi değiştiği için kullanıcıların bir kez yeniden giriş yapması gerekir.
 - Cache anahtar öneki değişti; eski cache kayıtları kullanılmaz. Eski öneki korumak için `CACHE_PREFIX` tanımlayabilirsin.
+- Eski sürüm profil ve bağlantı verilerini HTML escape edilmiş halde kaydediyordu (`O'Brien` ekranda `O&#039;Brien` görünür). Mevcut kayıtları temizlemek için önce değişiklikleri önizle, sonra uygula:
+
+```bash
+php artisan users:decode-entities
+php artisan users:decode-entities --apply
+```
+
+  `--apply` eski değerleri `storage/app/private/backups/` altına yedekler.
 
 ---
 

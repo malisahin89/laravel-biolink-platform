@@ -66,18 +66,18 @@ class ProfileController extends Controller
         ]);
 
         $validatedData = [
-            'name' => htmlspecialchars(strip_tags($request->input('name')), ENT_QUOTES, 'UTF-8'),
-            'surname' => htmlspecialchars(strip_tags($request->input('surname')), ENT_QUOTES, 'UTF-8'),
-            'username' => htmlspecialchars(strip_tags($request->input('username')), ENT_QUOTES, 'UTF-8'),
-            'email' => htmlspecialchars(strip_tags($request->input('email')), ENT_QUOTES, 'UTF-8'),
+            'name' => strip_tags((string) $request->input('name')),
+            'surname' => strip_tags((string) $request->input('surname')),
+            'username' => strip_tags((string) $request->input('username')),
+            'email' => strip_tags((string) $request->input('email')),
             'phone' => $this->cleanPhoneNumber($request->input('phone')),
-            'bio' => htmlspecialchars(strip_tags($request->input('bio')), ENT_QUOTES, 'UTF-8'),
-            'facebook' => htmlspecialchars(strip_tags($request->input('facebook')), ENT_QUOTES, 'UTF-8'),
-            'x' => htmlspecialchars(strip_tags($request->input('x')), ENT_QUOTES, 'UTF-8'),
-            'linkedin' => htmlspecialchars(strip_tags($request->input('linkedin')), ENT_QUOTES, 'UTF-8'),
-            'instagram' => htmlspecialchars(strip_tags($request->input('instagram')), ENT_QUOTES, 'UTF-8'),
-            'youtube' => htmlspecialchars(strip_tags($request->input('youtube')), ENT_QUOTES, 'UTF-8'),
-            'github' => htmlspecialchars(strip_tags($request->input('github')), ENT_QUOTES, 'UTF-8'),
+            'bio' => strip_tags((string) $request->input('bio')),
+            'facebook' => strip_tags((string) $request->input('facebook')),
+            'x' => strip_tags((string) $request->input('x')),
+            'linkedin' => strip_tags((string) $request->input('linkedin')),
+            'instagram' => strip_tags((string) $request->input('instagram')),
+            'youtube' => strip_tags((string) $request->input('youtube')),
+            'github' => strip_tags((string) $request->input('github')),
         ];
 
         try {
