@@ -1,5 +1,5 @@
 
-# 🔗 Custom Link Sharing Platform – Laravel 13 Bootstrap UI Auth
+# 🔗 Custom Link Sharing Platform – Laravel 13, Tailwind CSS 4, Fortify
 
 Bu proje, kullanıcıların **kendi seçtikleri kullanıcı adıyla** kayıt olup, kendi bağlantılarını kolayca paylaşabilecekleri bir sistemdir. Laravel 13, Tailwind CSS 4 ve Laravel Fortify kimlik doğrulaması kullanılarak geliştirilmiştir.
 
@@ -42,11 +42,23 @@ Tüm ekranlar (yönetim paneli ve hata sayfaları dahil): [bilgisayar](SCREENSHO
 
 ## 🧩 Özellikler
 
-- ✅ E-posta koduyla doğrulanan kayıt ve giriş
-- ✅ Kullanıcı adı seçimiyle özel bağlantı sayfası (örnek: `site.com/kullaniciadi`)
-- ✅ Kişisel bağlantı yönetimi ve paylaşımı
-- ✅ Responsive, açık ve koyu temalı yönetim paneli
-- ✅ Laravel 13 ile güvenli ve ölçeklenebilir yapı
+- ✅ E-posta koduyla doğrulanan kayıt, e-posta ve şifreyle giriş, şifre sıfırlama
+- ✅ Kullanıcı adıyla özel profil sayfası (örnek: `site.com/kullaniciadi`)
+- ✅ Sürükle-bırak sıralanan bağlantılar, sosyal hesaplar, profil fotoğrafı ve QR kod
+- ✅ Son 30 günün görüntülenme ve tıklanma istatistikleri
+- ✅ E-posta ve şifre değiştirme, hesap silme; e-posta adresi varsayılan olarak gizli
+- ✅ Yönetim paneli: kullanıcılar, durum ve rol, içerik kaldırma, site istatistikleri, işlem logu
+- ✅ Panelden düzenlenebilen Kullanım Koşulları ve Gizlilik sayfaları
+- ✅ Responsive, açık ve koyu temalı panel
+
+---
+
+## 👤 Hesap Kuralları
+
+- Profil adresi `/{kullaniciadi}` biçimindedir; eski `/@kullaniciadi` adresleri yönlendirilir.
+- Bir route'la veya `public/` içindeki bir dosyayla çakışan kullanıcı adları reddedilir. Yeni route ekledikten sonra `php artisan users:check-usernames` çalıştır.
+- Bırakılan kullanıcı adı 90 gün boyunca başkasına verilmez.
+- Admin hesapları yalnızca yönetim içindir: profil ekranları ve herkese açık sayfaları yoktur. Admin, yönetim ekranlarından kendi hesabını değiştiremez.
 
 ---
 
@@ -54,7 +66,7 @@ Tüm ekranlar (yönetim paneli ve hata sayfaları dahil): [bilgisayar](SCREENSHO
 
 Aşağıdaki adımları takip ederek projeyi kendi ortamınızda çalıştırabilirsiniz.
 
-**Gereksinimler:** PHP 8.3+, Composer 2, Node.js 20.19+ veya 22.12+
+**Gereksinimler:** PHP 8.3+ (GD eklentisiyle), MySQL, Composer 2, Node.js 20.19+ veya 22.12+
 
 ### 1. Projeyi Klonla
 
@@ -94,6 +106,11 @@ php artisan migrate
 
 Sahibin profilini ve admin hesabını da oluşturmak için `php artisan migrate --seed` kullan. Şifreler `database/seeders/DatabaseSeeder.php` içinde yazılı olduğundan, internete açık bir kurulumda hemen değiştir.
 
+Seeder kullanmadan ilk admini atamak için, kayıt olduktan sonra:
+
+```bash
+php artisan users:role you@example.com admin
+```
 
 ### 5. Symlink oluştur
 
@@ -107,9 +124,15 @@ php artisan storage:link
 php artisan serve
 ```
 
+Proje `http://localhost:8000` adresinde açılır.
+
 Sunucu, kuyruk, log ve Vite'ı birlikte çalıştırmak için `composer dev` kullanabilirsin.
 
 E-postalar `QUEUE_CONNECTION=deferred` ile, sayfa kullanıcıya döndükten sonra gönderilir: queue worker ya da cron gerekmez (paylaşımlı hosting için uygun). Gönderilemeyen mail yeniden denenmez, hata loga yazılır. Yeniden deneme istersen `database` yap ve `php artisan queue:work` çalıştır (`composer dev` bunu kendisi yapar); her yayından sonra `php artisan queue:restart` gerekir. Her iki durumda da `APP_URL` sitenin gerçek adresi olmalı.
+
+### E-posta
+
+Kayıt kodu, şifre sıfırlama ve e-posta değiştirme bağlantıları mail ile gönderilir. `MAIL_MAILER=log` iken `storage/logs/laravel.log` dosyasına yazılır; gerçek gönderim için `.env` içinde SMTP ayarla.
 
 ### Testler
 
@@ -118,8 +141,6 @@ composer test
 composer analyse   # Larastan
 vendor/bin/pint --test
 ```
-
-Artık projeyi `http://localhost:8000` üzerinden görüntüleyebilirsin.
 
 ---
 
@@ -163,12 +184,3 @@ Bu proje açık kaynaklıdır ve [MIT Lisansı](LICENSE) ile lisanslanmıştır.
 ## 💻 Geliştirici
 
 Muhammet Ali ŞAHİN – [LinkedIn Profilim](https://www.linkedin.com/in/muhammetalisahin/)
-
-## Accounts
-
-- Profile pages are at `/{username}`; old `/@username` addresses redirect. Usernames that match a route or a file in `public/` are refused. After adding a route, run `php artisan users:check-usernames`.
-
-- Admins (`/admin/users`, `/admin/site`, `/admin/logs`) view accounts, change status and role, delete accounts, and see site statistics and the action log. They cannot change their own account there. Admin accounts are for management only: they have no profile screens and no public page.
-- Appoint the first admin: `php artisan users:role you@example.com admin`
-- A username that is given up stays reserved for 90 days. Email addresses are hidden on public pages unless the member turns them on.
-- Registration codes, password reset and email change links are sent by mail. With `MAIL_MAILER=log` they are written to `storage/logs/laravel.log`; configure SMTP in `.env` for real delivery.
