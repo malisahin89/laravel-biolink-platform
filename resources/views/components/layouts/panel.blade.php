@@ -46,15 +46,16 @@
             <x-logo />
         </div>
 
-        <nav aria-label="Panel" class="overflow-x-auto px-4 pb-3 lg:px-4">
-            <ul class="flex gap-1 lg:flex-col">
+        <nav aria-label="Panel" class="px-2 pb-3 lg:px-4">
+            {{-- Below lg every item gets an equal column, so the bar never scrolls sideways. --}}
+            <ul class="grid grid-cols-5 lg:flex lg:flex-col lg:gap-1">
                 {{-- The optional fourth item is the address, when the first one is a pattern. --}}
                 @foreach ($nav as $item)
                     @php([$route, $label, $icon] = $item)
                     <li>
                         <a href="{{ route($item[3] ?? $route) }}" @if (request()->routeIs($route)) aria-current="page" @endif
-                            class="flex items-center gap-3 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold text-muted hover:text-ink aria-[current=page]:bg-ink aria-[current=page]:text-paper">
-                            <i data-lucide="{{ $icon }}" class="size-4"></i>{{ $label }}
+                            class="flex h-full flex-col items-center gap-1 rounded-2xl px-0.5 py-2 text-center text-[0.6875rem] leading-tight font-semibold text-muted hover:text-ink aria-[current=page]:bg-ink aria-[current=page]:text-paper lg:flex-row lg:gap-3 lg:rounded-full lg:px-4 lg:py-2.5 lg:text-left lg:text-sm">
+                            <i data-lucide="{{ $icon }}" class="size-5 shrink-0 lg:size-4"></i>{{ $label }}
                         </a>
                     </li>
                 @endforeach

@@ -1,7 +1,7 @@
 
 # 🔗 Custom Link Sharing Platform – Laravel 13 Bootstrap UI Auth
 
-Bu proje, kullanıcıların **kendi seçtikleri kullanıcı adıyla** kayıt olup, kendi bağlantılarını kolayca paylaşabilecekleri bir sistemdir. Laravel 13, Tailwind CSS 4 ve Laravel UI kimlik doğrulaması kullanılarak geliştirilmiştir.
+Bu proje, kullanıcıların **kendi seçtikleri kullanıcı adıyla** kayıt olup, kendi bağlantılarını kolayca paylaşabilecekleri bir sistemdir. Laravel 13, Tailwind CSS 4 ve Laravel Fortify kimlik doğrulaması kullanılarak geliştirilmiştir.
 
 ---
 ## 🎥 Video Tanıtımı
@@ -15,26 +15,28 @@ Bu proje, kullanıcıların **kendi seçtikleri kullanıcı adıyla** kayıt olu
 ---
 ## 📸 Proje Görselleri
 
+Tüm ekranlar (yönetim paneli ve hata sayfaları dahil): [bilgisayar](SCREENSHOT/pc) · [tablet](SCREENSHOT/tablet) · [telefon](SCREENSHOT/phone)
+
 ### Ana Sayfa
-![Ana Sayfa](SCREENSHOT/1.png)
+![Ana Sayfa](SCREENSHOT/pc/public/01-ana-sayfa.png)
 
 ### Giriş Sayfası
-![Giriş Sayfası](SCREENSHOT/2.png)
+![Giriş Sayfası](SCREENSHOT/pc/public/02-giris.png)
 
 ### Üyelik Sayfası
-![Üyelik Sayfası](SCREENSHOT/3.png)
+![Üyelik Sayfası](SCREENSHOT/pc/public/03-kayit.png)
 
 ### Kullanıcı Sayfası
-![Kullanıcı Sayfası](SCREENSHOT/4.png)
+![Kullanıcı Sayfası](SCREENSHOT/pc/user/01-panel.png)
 
 ### Kullanıcı Edit Sayfası
-![Kullanıcı Edit Sayfası](SCREENSHOT/5.png)
+![Kullanıcı Edit Sayfası](SCREENSHOT/pc/user/02-profil-duzenle.png)
 
 ### Bio Link Sayfası
-![Bio Link Sayfası](SCREENSHOT/6.png)
+![Bio Link Sayfası](SCREENSHOT/pc/user/03-biolink.png)
 
 ### Bio Sayfası
-![Bio Sayfası](SCREENSHOT/7.png)
+![Bio Sayfası](SCREENSHOT/pc/public/09-bio-profili.png)
 
 ---
 
@@ -90,6 +92,8 @@ DB_PASSWORD=sifre
 php artisan migrate
 ```
 
+Sahibin profilini ve admin hesabını da oluşturmak için `php artisan migrate --seed` kullan. Şifreler `database/seeders/DatabaseSeeder.php` içinde yazılı olduğundan, internete açık bir kurulumda hemen değiştir.
+
 
 ### 5. Symlink oluştur
 
@@ -105,10 +109,14 @@ php artisan serve
 
 Sunucu, kuyruk, log ve Vite'ı birlikte çalıştırmak için `composer dev` kullanabilirsin.
 
+E-postalar `QUEUE_CONNECTION=deferred` ile, sayfa kullanıcıya döndükten sonra gönderilir: queue worker ya da cron gerekmez (paylaşımlı hosting için uygun). Gönderilemeyen mail yeniden denenmez, hata loga yazılır. Yeniden deneme istersen `database` yap ve `php artisan queue:work` çalıştır (`composer dev` bunu kendisi yapar); her yayından sonra `php artisan queue:restart` gerekir. Her iki durumda da `APP_URL` sitenin gerçek adresi olmalı.
+
 ### Testler
 
 ```bash
 composer test
+composer analyse   # Larastan
+vendor/bin/pint --test
 ```
 
 Artık projeyi `http://localhost:8000` üzerinden görüntüleyebilirsin.
@@ -141,7 +149,7 @@ php artisan users:decode-entities --apply
 
 - [Laravel 13](https://laravel.com)
 - [Vite](https://vite.dev) + [Tailwind CSS 4](https://tailwindcss.com)
-- [Laravel UI](https://github.com/laravel/ui) (kimlik doğrulama)
+- [Laravel Fortify](https://laravel.com/docs/fortify) (kimlik doğrulama)
 - [MySQL](https://www.mysql.com)
 
 ---
