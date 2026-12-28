@@ -224,6 +224,13 @@
                                     @error('email')
                                         <span class="text-warning-500 text-sm">{{ $message }}</span>
                                     @enderror
+
+                                    {{-- The hidden field sends "0" when the box is unchecked --}}
+                                    <input type="hidden" name="show_email" value="0">
+                                    <label class="mt-2 flex items-center gap-2 text-sm text-gray-700 dark:text-gray-400">
+                                        <input type="checkbox" name="show_email" value="1" class="size-4 accent-brand-500" @checked(old('show_email', $user->show_email))>
+                                        Show my email on my public page
+                                    </label>
                                 </div>
 
                                 {{-- <!-- Phone --> --}}

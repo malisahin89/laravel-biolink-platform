@@ -13,7 +13,7 @@
         <div>
             <label class="flex items-start gap-2.5 text-sm leading-relaxed">
                 <input type="checkbox" name="terms" value="1" required class="mt-1 size-4 accent-ink" @checked(old('terms'))>
-                Kullanım koşullarını kabul ediyorum. E-posta adresimin profil sayfamda görüneceğini biliyorum.
+                Kullanım koşullarını kabul ediyorum. E-posta adresimin profil sayfamda görüneceğini, panelden gizleyebileceğimi biliyorum.
             </label>
             @error('terms')
                 <p class="mt-1.5 text-sm text-signal-dark">{{ $message }}</p>

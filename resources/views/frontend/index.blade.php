@@ -102,7 +102,7 @@
                     'Profil' => 'Fotoğraf, ad soyad, kullanıcı adı ve kısa tanıtım.',
                     'Sosyal hesaplar' => 'GitHub, Facebook, X, LinkedIn, Instagram ve YouTube.',
                     'Kendi linklerin' => 'Başlığını senin verdiğin, sırasını senin belirlediğin bağlantılar.',
-                    'İletişim' => 'E-posta adresin ve eklersen telefon numaran. Bunlar sayfayı açan herkese görünür.',
+                    'İletişim' => 'E-posta adresin (istersen gizleyebilirsin) ve eklersen telefon numaran.',
                 ] as $term => $detail)
                     <div class="border-t border-ink py-6">
                         <dt class="font-display text-xl font-bold">{{ $term }}</dt>

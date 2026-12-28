@@ -62,20 +62,24 @@
             </ul>
         @endif
 
-        <ul class="mt-10 flex flex-col items-center gap-3 border-t border-line pt-7 text-sm">
-            <li>
-                <a href="mailto:{{ $user->email }}" class="inline-flex items-center gap-3 underline-offset-4 [overflow-wrap:anywhere] hover:underline">
-                    <i data-lucide="mail" class="size-4 shrink-0"></i>{{ $user->email }}
-                </a>
-            </li>
-            @if ($user->phone)
-                <li>
-                    <a href="tel:{{ $user->phone }}" class="inline-flex items-center gap-3 underline-offset-4 hover:underline">
-                        <i data-lucide="phone" class="size-4 shrink-0"></i>{{ $phone }}
-                    </a>
-                </li>
-            @endif
-        </ul>
+        @if ($user->show_email || $user->phone)
+            <ul class="mt-10 flex flex-col items-center gap-3 border-t border-line pt-7 text-sm">
+                @if ($user->show_email)
+                    <li>
+                        <a href="mailto:{{ $user->email }}" class="inline-flex items-center gap-3 underline-offset-4 [overflow-wrap:anywhere] hover:underline">
+                            <i data-lucide="mail" class="size-4 shrink-0"></i>{{ $user->email }}
+                        </a>
+                    </li>
+                @endif
+                @if ($user->phone)
+                    <li>
+                        <a href="tel:{{ $user->phone }}" class="inline-flex items-center gap-3 underline-offset-4 hover:underline">
+                            <i data-lucide="phone" class="size-4 shrink-0"></i>{{ $phone }}
+                        </a>
+                    </li>
+                @endif
+            </ul>
+        @endif
 
         <footer class="mt-auto flex flex-col items-center gap-6 pt-14">
             <button type="button" data-copy="{{ route('showprofile', $user) }}" class="btn btn-outline">

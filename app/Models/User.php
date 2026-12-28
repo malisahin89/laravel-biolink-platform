@@ -12,13 +12,17 @@ use Illuminate\Notifications\Notifiable;
 
 #[Fillable([
     'name', 'surname', 'username', 'email', 'password', 'profile_image', 'phone', 'bio',
-    'github', 'facebook', 'x', 'linkedin', 'instagram', 'youtube', 'links', 'status',
+    'github', 'facebook', 'x', 'linkedin', 'instagram', 'youtube', 'links', 'status', 'show_email',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    protected $attributes = [
+        'show_email' => true,
+    ];
 
     // "id" yerine "username" ile kullanıcıyı bulma
     public function getRouteKeyName()
@@ -37,6 +41,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'links' => 'array',
+            'show_email' => 'boolean',
         ];
     }
 }

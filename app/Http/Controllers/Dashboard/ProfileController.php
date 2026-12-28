@@ -43,6 +43,7 @@ class ProfileController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user?->id)],
             'phone' => ['nullable', 'string', 'max:20', 'regex:/^\+\d{1,3} \(\d{3}\) \d{3} \d{2} \d{2}$/'],
             'bio' => ['nullable', 'string'],
+            'show_email' => ['sometimes', 'boolean'],
             'facebook' => ['nullable', 'string', 'max:255', 'regex:/^[a-zA-Z0-9._-]+$/'],
             'x' => ['nullable', 'string', 'max:255', 'regex:/^[a-zA-Z0-9._-]+$/'],
             'linkedin' => ['nullable', 'string', 'max:255', 'regex:/^[a-zA-Z0-9._-]+$/'],
@@ -79,6 +80,8 @@ class ProfileController extends Controller
             'youtube' => strip_tags((string) $request->input('youtube')),
             'github' => strip_tags((string) $request->input('github')),
         ];
+
+        $validatedData['show_email'] = $request->boolean('show_email', $user->show_email);
 
         try {
             Log::info('Güncelleme Başlamadan Önce', ['data' => $validatedData]);
